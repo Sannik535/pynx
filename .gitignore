@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-prepush/
 /out/
 
 # production
@@ -30,8 +31,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep local secrets private; commit only the placeholder template)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -43,3 +45,5 @@ node_modules/
 dist/
 .env
 .next.zip
+
+/backend/target/

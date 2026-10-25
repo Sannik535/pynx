@@ -1,13 +1,10 @@
 // app/admin/categories/page.tsx
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
 import { createCategory } from "@/lib/actions/create-category";
 import { deleteCategory } from "@/lib/actions/delete-category";
 
 export default async function AdminCategoriesPage() {
-  const categories = await prisma.category.findMany({
-    include: { _count: { select: { products: true } } },
-    orderBy: { name: "asc" },
-  });
+  const categories = await adminApi<Array<{ id: string; name: string; slug: string; productCount: number }>>("/api/admin/categories");
 
   return (
     <main className="px-8 py-8">
@@ -49,7 +46,7 @@ export default async function AdminCategoriesPage() {
                         {category.slug}
                       </td>
                       <td className="px-5 py-3 text-gray-500">
-                        {category._count.products}
+                        {category.productCount}
                       </td>
                       <td className="px-5 py-3 text-right">
                         <form action={deleteCategory}>
@@ -60,10 +57,10 @@ export default async function AdminCategoriesPage() {
                           />
                           <button
                             type="submit"
-                            disabled={category._count.products > 0}
+                            disabled={category.productCount > 0}
                             className="text-xs font-medium text-gray-400 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-gray-400"
                             title={
-                              category._count.products > 0
+                              category.productCount > 0
                                 ? "Move or delete its products first"
                                 : "Delete category"
                             }

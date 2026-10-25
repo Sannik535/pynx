@@ -1,17 +1,17 @@
-// app/admin/orders/page.tsx
-export default function AdminOrdersPage() {
-  return (
-    <main className="px-8 py-8">
-      <h1 className="text-2xl font-semibold text-gray-900">Orders</h1>
-      <div className="mt-6 rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
-        <p className="text-sm font-medium text-gray-700">
-          No order data yet
-        </p>
-        <p className="mt-1 text-sm text-gray-500">
-          This needs an Order model and a checkout flow before it can show
-          real orders. Not built yet.
-        </p>
-      </div>
-    </main>
-  );
+import AdminOrdersTable, { type AdminOrder } from "@/components/admin/AdminOrdersTable";
+import { adminApi } from "@/lib/admin-api";
+
+export default async function AdminOrdersPage() {
+  let orders: AdminOrder[] = [];
+  let error = "";
+  try { orders = await adminApi<AdminOrder[]>("/api/admin/orders"); }
+  catch (reason) { error = reason instanceof Error ? reason.message : "Unable to load orders."; }
+
+  return <main className="px-8 py-8">
+    <div className="flex items-center justify-between">
+      <div><h1 className="text-2xl font-semibold text-gray-900">Orders</h1><p className="mt-1 text-sm text-gray-500">Manage customer orders and delivery status.</p></div>
+      <span className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">{orders.length} orders</span>
+    </div>
+    {error ? <p role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">{error}</p> : <AdminOrdersTable initialOrders={orders} />}
+  </main>;
 }

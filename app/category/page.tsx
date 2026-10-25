@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { prisma } from "@/lib/prisma";
+import { getAllProducts, getCategories } from "@/lib/products";
 import { FilterSidebar } from "./FilterSidebar";
 import { SortAndView } from "./SortAndView";
 
@@ -38,54 +38,31 @@ export default async function CategoryPage({
   const view = params.view === "list" ? "list" : "grid";
   const page = Math.max(1, Number(params.page ?? 1));
 
-  const productWhere = {
-    price: { lte: maxPrice },
-    ...(selectedSlugs.length > 0
-      ? { category: { slug: { in: selectedSlugs } } }
-      : {}),
-    ...(selectedBrands.length > 0
-      ? { brand: { in: selectedBrands } }
-      : {}),
-    ...(selectedColors.length > 0
-      ? { color: { in: selectedColors } }
-      : {}),
-  };
+  const [categories, allProducts] = await Promise.all([
+    getCategories(),
+    getAllProducts(),
+  ]);
 
-  const [categories, brandRows, colorRows, products, totalCount] =
-    await Promise.all([
-      prisma.category.findMany({ orderBy: { name: "asc" } }),
-      prisma.product.findMany({
-        where: { brand: { not: null } },
-        distinct: ["brand"],
-        select: { brand: true },
-        orderBy: { brand: "asc" },
-      }),
-      prisma.product.findMany({
-        where: { color: { not: null } },
-        distinct: ["color"],
-        select: { color: true },
-        orderBy: { color: "asc" },
-      }),
-      prisma.product.findMany({
-        where: productWhere,
-        orderBy: getOrderBy(sort),
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
-        include: {
-          category: true,
-          images: { orderBy: { position: "asc" }, take: 1 },
-        },
-      }),
-      prisma.product.count({ where: productWhere }),
-    ]);
-
-  const brands = brandRows
-    .map((row) => row.brand)
-    .filter((brand): brand is string => Boolean(brand));
-  const colors = colorRows
-    .map((row) => row.color)
-    .filter((color): color is string => Boolean(color));
-
+  const brands = Array.from(
+    new Set(allProducts.map((product) => product.brand).filter((brand): brand is string => Boolean(brand)))
+  );
+  const colors = Array.from(
+    new Set(allProducts.map((product) => product.color).filter((color): color is string => Boolean(color)))
+  );
+  const filteredProducts = allProducts.filter((product) =>
+    product.price <= maxPrice &&
+    (selectedSlugs.length === 0 || selectedSlugs.includes(product.category.slug)) &&
+    (selectedBrands.length === 0 || (product.brand !== null && selectedBrands.includes(product.brand))) &&
+    (selectedColors.length === 0 || (product.color !== null && selectedColors.includes(product.color)))
+  );
+  const totalCount = filteredProducts.length;
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sort === "price-asc") return a.price - b.price;
+    if (sort === "price-desc") return b.price - a.price;
+    if (sort === "rating") return (b.rating ?? 0) - (a.rating ?? 0);
+    return b.createdAt.getTime() - a.createdAt.getTime();
+  });
+  const products = sortedProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
@@ -153,20 +130,7 @@ export default async function CategoryPage({
   );
 }
 
-function getOrderBy(sort: string) {
-  switch (sort) {
-    case "price-asc":
-      return { price: "asc" as const };
-    case "price-desc":
-      return { price: "desc" as const };
-    case "newest":
-      return { createdAt: "desc" as const };
-    case "rating":
-      return { rating: "desc" as const };
-    default:
-      return { createdAt: "desc" as const };
-  }
-}
+
 
 function Breadcrumb() {
   return (
@@ -248,7 +212,7 @@ function ProductCard({ product }: { product: ProductWithRelations }) {
             src={image.url}
             alt={image.alt ?? product.name}
             fill
-            className="object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="object-contain p-3 transition duration-300 group-hover:scale-[1.02]"
             sizes="(min-width: 1024px) 270px, 45vw"
           />
         ) : (
@@ -271,7 +235,7 @@ function ProductCard({ product }: { product: ProductWithRelations }) {
         {product.name}
       </h3>
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-sm text-black/80">${product.price}</span>
+        <span className="text-sm text-black/80">₹{product.price.toLocaleString("en-IN")}</span>
         <span className="flex items-center gap-1 text-xs text-black/60">
           <StarIcon /> {(product.rating ?? 0).toFixed(1)}
         </span>
@@ -294,7 +258,7 @@ function ProductRow({ product }: { product: ProductWithRelations }) {
             src={image.url}
             alt={image.alt ?? product.name}
             fill
-            className="object-cover"
+            className="object-contain p-1"
             sizes="96px"
           />
         )}
@@ -308,7 +272,7 @@ function ProductRow({ product }: { product: ProductWithRelations }) {
         </h3>
       </div>
       <div className="text-right">
-        <p className="text-sm text-black/80">${product.price}</p>
+        <p className="text-sm text-black/80">₹{product.price.toLocaleString("en-IN")}</p>
         <p className="mt-1 flex items-center justify-end gap-1 text-xs text-black/60">
           <StarIcon /> {(product.rating ?? 0).toFixed(1)}
         </p>

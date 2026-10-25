@@ -1,8 +1,10 @@
 // app/admin/products/[id]/edit/page.tsx
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
+import type { ProductWithRelations } from "@/types/product";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateProduct } from "@/lib/actions/update-product";
+import ProductImageUpload from "@/components/admin/ProductImageUpload";
 
 export default async function EditProductPage({
   params,
@@ -12,14 +14,8 @@ export default async function EditProductPage({
   const { id } = await params;
 
   const [product, categories] = await Promise.all([
-    prisma.product.findUnique({
-      where: { id },
-      include: {
-        category: true,
-        images: { orderBy: { position: "asc" }, take: 1 },
-      },
-    }),
-    prisma.category.findMany({ orderBy: { name: "asc" } }),
+    adminApi<ProductWithRelations>(`/api/admin/products/${encodeURIComponent(id)}`),
+    adminApi<Array<{ id: string; name: string }>>("/api/admin/categories"),
   ]);
 
   if (!product) {
@@ -32,7 +28,7 @@ export default async function EditProductPage({
     <main className="mx-auto max-w-2xl px-6 py-10">
       <h1 className="text-2xl font-semibold">Edit Product</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Updating <code>{product.name}</code>. Changes appear on{" "}
+        Updating <code>{product.name}</code> through the PYNX API. Changes appear on{" "}
         <code>/products</code> immediately after saving.
       </p>
 
@@ -151,21 +147,7 @@ export default async function EditProductPage({
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Image URL
-          </label>
-          <input
-            name="imageUrl"
-            defaultValue={currentImage?.url ?? ""}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
-            placeholder="/images/sony-wh1000xm6.jpg"
-          />
-          <p className="mt-1 text-xs text-gray-400">
-            Path to a file in <code>/public/images</code>, or a full image
-            URL. Leave unchanged to keep the current image.
-          </p>
-        </div>
+        <ProductImageUpload initialImages={product.images} />
 
         <div>
           <label className="block text-sm font-medium text-gray-700">

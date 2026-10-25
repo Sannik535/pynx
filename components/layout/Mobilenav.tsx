@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCart } from "@/app/context/CartContext";
 
 const navigation = [
   { name: "Home", href: "/" },
@@ -15,6 +16,7 @@ const navigation = [
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
+  const { cartCount, isReady } = useCart();
 
   const closeMenu = () => setIsOpen(false);
 
@@ -118,7 +120,7 @@ export default function MobileNav() {
               onClick={closeMenu}
               className="mb-2 flex items-center justify-center rounded-lg bg-black px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800"
             >
-              View Cart
+              View Cart{isReady && cartCount > 0 ? ` (${cartCount})` : ""}
             </Link>
 
             <Link

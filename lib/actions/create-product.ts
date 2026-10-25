@@ -1,66 +1,56 @@
-// lib/actions/create-product.ts
 "use server";
 
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-function slugify(input: string) {
-  return input
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
 export async function createProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
   const price = Number(formData.get("price"));
-  const brand = String(formData.get("brand") ?? "").trim() || undefined;
   const sku = String(formData.get("sku") ?? "").trim();
-  const stock = Number(formData.get("stock") ?? 0);
-  const ratingRaw = formData.get("rating");
-  const rating = ratingRaw ? Number(ratingRaw) : undefined;
-  const categoryName = String(formData.get("category") ?? "").trim();
-  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
-  const imageAlt = String(formData.get("imageAlt") ?? "").trim() || name;
-
-  if (!name || !sku || !categoryName || Number.isNaN(price)) {
-    throw new Error("Missing required fields: name, sku, category, and price are required.");
+  const category = String(formData.get("category") ?? "").trim();
+  if (!name || !sku || !category || !Number.isFinite(price) || price < 0) {
+    throw new Error("Enter a valid name, SKU, category, and non-negative price.");
   }
 
-  const categorySlug = slugify(categoryName);
+  const images = parseImages(formData.get("images"));
 
-  const category = await prisma.category.upsert({
-    where: { slug: categorySlug },
-    update: {},
-    create: { name: categoryName, slug: categorySlug },
-  });
-
-  const productSlug = slugify(name);
-
-  await prisma.product.create({
-    data: {
+  await adminApi("/api/admin/products", {
+    method: "POST",
+    body: JSON.stringify({
       name,
-      slug: productSlug,
-      description,
+      description: String(formData.get("description") ?? "").trim(),
       price,
-      brand,
+      brand: String(formData.get("brand") ?? "").trim(),
       sku,
-      stock,
-      rating,
-      categoryId: category.id,
-      images: imageUrl
-        ? {
-            create: [{ url: imageUrl, alt: imageAlt, position: 0 }],
-          }
-        : undefined,
-    },
+      stock: Number(formData.get("stock") ?? 0),
+      rating: formData.get("rating") ? Number(formData.get("rating")) : null,
+      category,
+      images,
+      imageAlt: String(formData.get("imageAlt") ?? "").trim() || name,
+    }),
   });
 
-  // Refresh the products listing so the new product shows up immediately.
   revalidatePath("/products");
-
+  revalidatePath("/shop");
+  revalidatePath("/category");
+  revalidatePath("/admin/products");
   redirect("/admin/products/new?success=1");
+}
+
+
+function parseImages(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || !value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed) || parsed.length > 8) throw new Error();
+    return parsed.map((image) => ({
+      id: typeof image.id === "string" ? image.id : undefined,
+      url: typeof image.url === "string" ? image.url : "",
+      publicId: typeof image.publicId === "string" ? image.publicId : "",
+      alt: typeof image.alt === "string" ? image.alt : "",
+    }));
+  } catch {
+    throw new Error("Product images are invalid. Please remove them and upload again.");
+  }
 }

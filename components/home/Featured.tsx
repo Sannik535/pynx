@@ -1,22 +1,20 @@
 import React from 'react';
 
 interface FeaturedProps {
-  backgroundImage?: string;
   collectionImage?: string;
 }
 
-export default function Featured({ 
-  backgroundImage = '/images/featured-bg.jpg',
+export default function Featured({
   collectionImage = '/images/featured-collection.jpg'
 }: FeaturedProps) {
   return (
     <section className="w-full py-16 px-6 sm:px-8 lg:px-12 bg-gray-50">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          
+
           {/* Left Side - Collection Image */}
           <div className="flex justify-center">
-            <div 
+            <div
               className="w-full h-96 sm:h-[500px] rounded-3xl bg-cover bg-center shadow-xl"
               style={{
                 backgroundImage: collectionImage
@@ -36,7 +34,7 @@ export default function Featured({
             {/* Main Heading */}
             <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-blue-600 mb-6 leading-tight">
               BUILT FOR<br />
-              WHAT'S NEXT
+              WHAT&apos;S NEXT
             </h2>
 
             {/* Description */}

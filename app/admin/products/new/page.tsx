@@ -1,23 +1,23 @@
 // app/admin/products/new/page.tsx
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
 import Link from "next/link";
 import { createProduct } from "@/lib/actions/create-product";
+import ProductImageUpload from "@/components/admin/ProductImageUpload";
 
 export default async function NewProductPage({
   searchParams,
 }: {
-  searchParams: { success?: string };
+  searchParams: Promise<{ success?: string }>;
 }) {
-  const showSuccess = searchParams?.success === "1";
-  const categories = await prisma.category.findMany({
-    orderBy: { name: "asc" },
-  });
+  const params = await searchParams;
+  const showSuccess = params?.success === "1";
+  const categories = await adminApi<Array<{ id: string; name: string }>>("/api/admin/categories");
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
       <h1 className="text-2xl font-semibold">Add New Product</h1>
       <p className="mt-1 text-sm text-gray-500">
-        This writes directly to your database — the product will appear on{" "}
+        This saves through the PYNX API — the product will appear on{" "}
         <code>/products</code> immediately after saving.
       </p>
 
@@ -153,20 +153,7 @@ export default async function NewProductPage({
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Image URL
-          </label>
-          <input
-            name="imageUrl"
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
-            placeholder="/images/sony-wh1000xm6.jpg"
-          />
-          <p className="mt-1 text-xs text-gray-400">
-            Path to a file in <code>/public/images</code>, or a full image
-            URL.
-          </p>
-        </div>
+        <ProductImageUpload />
 
         <div>
           <label className="block text-sm font-medium text-gray-700">

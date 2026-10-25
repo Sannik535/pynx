@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCart } from "@/app/context/CartContext";
 import MobileNav from "@/components/layout/Mobilenav";
 import SearchIcon from "@/components/ui/SearchIcon";
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { cartCount, isReady } = useCart();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white">
@@ -85,13 +85,17 @@ export default function Navbar() {
           </Link>
 
           {/* Cart */}
-          <Link href="/cart">
-            <button className="transition-opacity hover:opacity-60 relative">
-              🛒
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                2
+          <Link
+            href="/cart"
+            aria-label={isReady && cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
+            className="relative text-xl transition-opacity hover:opacity-60"
+          >
+            🛒
+            {isReady && cartCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+                {cartCount > 99 ? "99+" : cartCount}
               </span>
-            </button>
+            )}
           </Link>
         </div>
 

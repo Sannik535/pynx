@@ -1,13 +1,11 @@
 // app/admin/products/page.tsx
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
+import type { ProductWithRelations } from "@/types/product";
 import Link from "next/link";
 import { deleteProduct } from "@/lib/actions/delete-product";
 
 export default async function AdminProductsPage() {
-  const products = await prisma.product.findMany({
-    include: { category: true, images: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const products = await adminApi<ProductWithRelations[]>("/api/admin/products");
 
   return (
     <main className="px-8 py-8">
@@ -57,7 +55,7 @@ export default async function AdminProductsPage() {
                         <img
                           src={product.images[0].url}
                           alt={product.images[0].alt ?? product.name}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain p-1"
                         />
                       )}
                     </div>

@@ -54,6 +54,8 @@ const COLOR_SWATCH_MAP: Record<string, string> = {
   "rose gold": "#b76e79",
 };
 
+const formatINR = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount);
+
 function swatchColor(name: string) {
   return COLOR_SWATCH_MAP[name.trim().toLowerCase()] ?? "#d4d4d4";
 }
@@ -171,7 +173,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
               src={image.url}
               alt={image.alt ?? product.name}
               fill
-              className="object-cover"
+              className="object-contain p-1"
               sizes="80px"
             />
           </button>
@@ -190,7 +192,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
             src={activeImage.url}
             alt={activeImage.alt ?? product.name}
             fill
-            className="object-cover"
+            className="object-contain p-1"
             sizes="(min-width: 1024px) 500px, 90vw"
           />
         ) : (
@@ -212,7 +214,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
         </div>
 
         <p className="mt-4 text-2xl font-bold text-foreground">
-          ${product.price.toFixed(2)}
+          {formatINR(product.price)}
         </p>
 
         <p

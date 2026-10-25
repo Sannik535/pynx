@@ -82,7 +82,7 @@ export default function SearchIcon() {
             {searchQuery && (
               <div className="mt-4 bg-white rounded-lg shadow-lg p-4 max-h-96 overflow-y-auto">
                 <p className="text-gray-600 text-sm">
-                  Search results for "{searchQuery}"
+                  Search results for “{searchQuery}”
                 </p>
                 {/* Add your search results here */}
               </div>

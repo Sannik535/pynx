@@ -1,38 +1,34 @@
-import prisma from "@/prisma/db";
+import type { ProductWithRelations } from "@/types/product";
+
+const apiBaseUrl = (process.env.PYNX_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+
+async function apiGet<T>(path: string): Promise<T> {
+  const response = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`PYNX API returned ${response.status} for ${path}. Start the Spring Boot API and check PYNX_API_URL.`);
+  }
+  return response.json() as Promise<T>;
+}
+
+function reviveProduct(product: ProductWithRelations): ProductWithRelations {
+  return { ...product, createdAt: new Date(product.createdAt) };
+}
 
 export async function getAllProducts() {
-  return prisma.product.findMany({
-    include: {
-      category: true,
-      images: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const products = await apiGet<ProductWithRelations[]>("/api/products");
+  return products.map(reviveProduct);
 }
 
 export async function getProductBySlug(slug: string) {
-  return prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      images: { orderBy: { position: "asc" } },
-      variants: {
-        include: {
-          images: { orderBy: { position: "asc" } },
-        },
-      },
-    },
-  });
+  try {
+    const product = await apiGet<ProductWithRelations>(`/api/products/${encodeURIComponent(slug)}`);
+    return reviveProduct(product);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("returned 404")) return null;
+    throw error;
+  }
 }
 
-export async function getProductsByCategory(categorySlug: string) {
-  return prisma.product.findMany({
-    where: {
-      category: { slug: categorySlug },
-    },
-    include: {
-      category: true,
-      images: true,
-    },
-  });
+export async function getCategories() {
+  return apiGet<Array<{ id: string; name: string; slug: string; description: string | null; image: string | null }>>("/api/categories");
 }

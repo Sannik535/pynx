@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from "react";
 
-interface CartItem {
+export interface CartItem {
   id: string;
   name: string;
   color: string;
@@ -19,51 +19,70 @@ interface CartContextType {
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
+  isReady: boolean;
 }
 
+const STORAGE_KEY = "pynx-cart";
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          // Loading browser-persisted state is the one-time hydration sync for the cart.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setCartItems(parsed.filter((item): item is CartItem =>
+            item && typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            Number.isFinite(item.price) &&
+            Number.isInteger(item.quantity) && item.quantity > 0
+          ));
+        }
+      }
+    } catch {
+      localStorage.removeItem(STORAGE_KEY);
+    } finally {
+      setIsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isReady) localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+  }, [cartItems, isReady]);
 
   const addToCart = (item: CartItem) => {
-    setCartItems((prevItems) => {
-      const existingItem = prevItems.find((i) => i.id === item.id);
-      if (existingItem) {
-        return prevItems.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+    setCartItems((previous) => {
+      const existing = previous.find((entry) => entry.id === item.id);
+      if (existing) {
+        return previous.map((entry) =>
+          entry.id === item.id ? { ...entry, quantity: entry.quantity + item.quantity } : entry
         );
       }
-      return [...prevItems, item];
+      return [...previous, item];
     });
   };
 
-  const removeFromCart = (id: string) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.id !== id));
-  };
+  const removeFromCart = (id: string) => setCartItems((previous) => previous.filter((item) => item.id !== id));
 
   const updateQuantity = (id: string, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(id);
-    } else {
-      setCartItems((prevItems) =>
-        prevItems.map((item) =>
-          item.id === id ? { ...item, quantity } : item
-        )
-      );
+      return;
     }
+    setCartItems((previous) => previous.map((item) => item.id === id ? { ...item, quantity } : item));
   };
 
-  const clearCart = () => {
-    setCartItems([]);
-  };
-
+  const clearCart = () => setCartItems([]);
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <CartContext.Provider
-      value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount }}
-    >
+    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, cartCount, isReady }}>
       {children}
     </CartContext.Provider>
   );
@@ -71,8 +90,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
 export function useCart() {
   const context = useContext(CartContext);
-  if (!context) {
-    throw new Error('useCart must be used within CartProvider');
-  }
+  if (!context) throw new Error("useCart must be used within CartProvider");
   return context;
 }

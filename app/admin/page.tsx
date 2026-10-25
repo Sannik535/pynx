@@ -1,24 +1,11 @@
 // app/admin/page.tsx
-import prisma from "@/prisma/db";
+import { adminApi } from "@/lib/admin-api";
 import Link from "next/link";
 import { Package, Layers, Boxes, AlertTriangle } from "lucide-react";
 
 export default async function AdminOverviewPage() {
-  const [productCount, categoryCount, products] = await Promise.all([
-    prisma.product.count(),
-    prisma.category.count(),
-    prisma.product.findMany({
-      select: { price: true, stock: true },
-    }),
-  ]);
-
-  const totalUnits = products.reduce((sum, p) => sum + p.stock, 0);
-  const inventoryValue = products.reduce(
-    (sum, p) => sum + p.price * p.stock,
-    0
-  );
-  const lowStockCount = products.filter((p) => p.stock > 0 && p.stock < 5).length;
-  const outOfStockCount = products.filter((p) => p.stock === 0).length;
+  const summary = await adminApi<{ productCount: number; categoryCount: number; totalUnits: number; inventoryValue: number; lowStockCount: number; outOfStockCount: number }>("/api/admin/summary");
+  const { productCount, categoryCount, totalUnits, inventoryValue, lowStockCount, outOfStockCount } = summary;
 
   const stats = [
     { label: "Products", value: productCount.toLocaleString(), icon: Package },
@@ -84,13 +71,10 @@ export default async function AdminOverviewPage() {
 
       <div className="mt-6 rounded-xl border border-dashed border-gray-300 bg-white p-6">
         <h2 className="text-sm font-semibold text-gray-900">
-          Orders, Customers, and Analytics aren&apos;t connected yet
+          Customers and Analytics aren&apos;t connected yet
         </h2>
         <p className="mt-1 text-sm text-gray-500">
-          Those sections need their own database models (Order, Customer) and
-          checkout flow before they can show real data. Build those next when
-          you&apos;re ready — for now this dashboard only reports what
-          actually exists in your database: products and categories.
+          Customer accounts and analytics will be connected later. Review and update customer orders in the Orders section.
         </p>
       </div>
     </main>

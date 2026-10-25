@@ -33,28 +33,25 @@ export async function createAdminSession(adminId: string) {
   });
 }
 
-export async function getAdminSession() {
+export async function getAdminSessionToken() {
   const cookieStore = await cookies();
-
   const token = cookieStore.get(COOKIE_NAME)?.value;
-
-  if (!token) {
-    return null;
-  }
+  if (!token) return null;
 
   try {
     const { payload } = await jwtVerify(token, SECRET);
-
-    if (typeof payload.adminId !== "string") {
-      return null;
-    }
-
-    return {
-      adminId: payload.adminId,
-    };
+    return typeof payload.adminId === "string" ? token : null;
   } catch {
     return null;
   }
+}
+
+export async function getAdminSession() {
+  const token = await getAdminSessionToken();
+  if (!token) return null;
+
+  const { payload } = await jwtVerify(token, SECRET);
+  return { adminId: payload.adminId as string };
 }
 
 export async function clearAdminSession() {
