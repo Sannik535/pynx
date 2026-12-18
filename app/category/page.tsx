@@ -248,7 +248,10 @@ function ProductCard({ product }: { product: ProductWithRelations }) {
         {product.name}
       </h3>
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-sm text-black/80">{formatPrice(product.price)}</span>
+        <span className="flex flex-wrap items-baseline gap-2 text-sm text-black/80">
+          {formatPrice(product.price)}
+          {product.compareAtPrice !== null && product.compareAtPrice > product.price && <span className="text-xs text-black/45 line-through">{formatPrice(product.compareAtPrice)}</span>}
+        </span>
         {product.rating ? <span className="flex items-center gap-1 text-xs text-black/60"><StarIcon /> {product.rating.toFixed(1)}</span> : <span className="text-xs text-black/50">No reviews</span>}
       </div>
     </Link>
@@ -287,6 +290,7 @@ function ProductRow({ product }: { product: ProductWithRelations }) {
       </div>
       <div className="text-right">
         <p className="text-sm text-black/80">{formatPrice(product.price)}</p>
+        {product.compareAtPrice !== null && product.compareAtPrice > product.price && <p className="text-xs text-black/45 line-through">{formatPrice(product.compareAtPrice)}</p>}
         <p className="mt-1 flex items-center justify-end gap-1 text-xs text-black/60">
           {product.rating ? <><StarIcon /> {product.rating.toFixed(1)}</> : "No reviews"}
         </p>

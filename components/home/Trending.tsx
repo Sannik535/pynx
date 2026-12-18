@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ProductWithRelations } from "@/types/product";
 
 export default function Trending({ products }: { products: ProductWithRelations[] }) {
@@ -25,12 +26,14 @@ export default function Trending({ products }: { products: ProductWithRelations[
                 href={`/products/${product.slug}`}
                 className="group overflow-hidden rounded-2xl bg-white shadow-md transition hover:shadow-xl"
               >
-                <div className="h-64 overflow-hidden bg-gray-100">
+                <div className="relative h-64 overflow-hidden bg-gray-100">
                   {image ? (
-                    <img
+                    <Image
                       src={image.url}
                       alt={image.alt ?? product.name}
-                      className="h-full w-full object-contain p-3 transition duration-300 group-hover:scale-105"
+                      fill
+                      sizes="(min-width: 1024px) 270px, 45vw"
+                      className="object-contain p-3 transition duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <div className="h-full w-full bg-gradient-to-br from-gray-100 to-gray-200" />
@@ -46,7 +49,10 @@ export default function Trending({ products }: { products: ProductWithRelations[
                     </span>
                     <span className="text-xs text-gray-600">{rating > 0 ? rating.toFixed(1) : "New"}</span>
                   </div>
-                  <p className="text-lg font-bold text-blue-600">₹{product.price.toLocaleString("en-IN")}</p>
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <p className="text-lg font-bold text-blue-600">₹{product.price.toLocaleString("en-IN")}</p>
+                    {product.compareAtPrice !== null && product.compareAtPrice > product.price && <span className="text-sm text-gray-500 line-through">₹{product.compareAtPrice.toLocaleString("en-IN")}</span>}
+                  </div>
                 </div>
               </Link>
             );

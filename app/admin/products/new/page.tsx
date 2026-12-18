@@ -79,6 +79,21 @@ export default async function NewProductPage({
           </div>
         </div>
 
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Compare-at price (₹, optional)
+          </label>
+          <input
+            name="compareAtPrice"
+            type="number"
+            step="0.01"
+            min="0"
+            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
+            placeholder="Regular price before discount"
+          />
+          <p className="mt-1 text-xs text-gray-500">Set this higher than the selling price to feature the product in Deals.</p>
+        </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">

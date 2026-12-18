@@ -26,6 +26,7 @@ type ProductDetail = {
   name: string;
   description: string | null;
   price: number;
+  compareAtPrice: number | null;
   rating: number | null;
   stock: number;
   color: string | null;
@@ -62,7 +63,8 @@ function swatchColor(name: string) {
 
 function isNewProduct(createdAt: Date) {
   const fourteenDaysMs = 14 * 24 * 60 * 60 * 1000;
-  return Date.now() - createdAt.getTime() < fourteenDaysMs;
+  const age = Date.now() - createdAt.getTime();
+  return age >= 0 && age < fourteenDaysMs;
 }
 
 export function ProductDetailClient({ product }: { product: ProductDetail }) {
@@ -213,9 +215,15 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
           </span>
         </div>
 
-        <p className="mt-4 text-2xl font-bold text-foreground">
-          {formatINR(product.price)}
-        </p>
+        <div className="mt-4 flex flex-wrap items-baseline gap-3">
+          <p className="text-2xl font-bold text-foreground">{formatINR(product.price)}</p>
+          {product.compareAtPrice !== null && product.compareAtPrice > product.price && (
+            <>
+              <span className="text-base text-foreground/50 line-through">{formatINR(product.compareAtPrice)}</span>
+              <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">{Math.round((1 - product.price / product.compareAtPrice) * 100)}% off</span>
+            </>
+          )}
+        </div>
 
         <p
           className={`mt-1 text-sm font-medium ${

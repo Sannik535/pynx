@@ -1,5 +1,6 @@
 // app/admin/products/page.tsx
 import { adminApi } from "@/lib/admin-api";
+import Image from "next/image";
 import type { ProductWithRelations } from "@/types/product";
 import Link from "next/link";
 import { deleteProduct } from "@/lib/actions/delete-product";
@@ -50,14 +51,16 @@ export default async function AdminProductsPage() {
                   className="border-b border-gray-50 last:border-0"
                 >
                   <td className="flex items-center gap-3 px-5 py-3">
-                    <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
-                      {product.images[0]?.url && (
-                        <img
+                    <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                      {product.images[0]?.url ? (
+                        <Image
                           src={product.images[0].url}
                           alt={product.images[0].alt ?? product.name}
-                          className="h-full w-full object-contain p-1"
+                          fill
+                          sizes="40px"
+                          className="object-contain p-1"
                         />
-                      )}
+                      ) : null}
                     </div>
                     <span className="font-medium text-gray-900">
                       {product.name}
@@ -68,6 +71,9 @@ export default async function AdminProductsPage() {
                   </td>
                   <td className="px-5 py-3 text-gray-900">
                     ₹{product.price.toLocaleString("en-IN")}
+                    {product.compareAtPrice !== null && product.compareAtPrice > product.price && (
+                      <span className="ml-2 text-xs text-gray-500 line-through">₹{product.compareAtPrice.toLocaleString("en-IN")}</span>
+                    )}
                   </td>
                   <td className="px-5 py-3">
                     <span

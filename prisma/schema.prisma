@@ -25,6 +25,7 @@ model Product {
   slug        String   @unique
   description String?
   price       Float
+  compareAtPrice Float?
   brand       String?
   color       String?
   sku         String   @unique

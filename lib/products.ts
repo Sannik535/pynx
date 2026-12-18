@@ -30,6 +30,41 @@ export async function getDailyTrendingProducts(limit = 4): Promise<ProductWithRe
   return Array.from({ length: count }, (_, index) => products[(start + index) % products.length]);
 }
 
+export type DailyDeal = ProductWithRelations & { compareAtPrice: number; discountPercent: number };
+
+/** Selects real, in-stock products with a configured compare-at price and rotates them daily. */
+export async function getDailyDeals(limit = 4): Promise<DailyDeal[]> {
+  if (limit <= 0) return [];
+
+  const candidates = await prisma.product.findMany({
+    where: {
+      compareAtPrice: { not: null },
+      OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }],
+    },
+    include: productInclude,
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  }) as ProductWithRelations[];
+
+  const deals = candidates.flatMap((product) => {
+    const compareAtPrice = product.compareAtPrice;
+    if (compareAtPrice === null || compareAtPrice <= product.price) return [];
+    const discountPercent = Math.round((1 - product.price / compareAtPrice) * 100);
+    return discountPercent > 0 ? [{ ...product, compareAtPrice, discountPercent }] : [];
+  });
+
+  if (!deals.length) return [];
+
+  const utcDay = Math.floor(Date.now() / 86_400_000);
+  const start = utcDay % deals.length;
+  const count = Math.min(limit, deals.length);
+  return Array.from({ length: count }, (_, index) => deals[(start + index) % deals.length]);
+}
+
+export function getNextDailyDealRefresh() {
+  const nextUtcDay = Math.floor(Date.now() / 86_400_000) + 1;
+  return new Date(nextUtcDay * 86_400_000).toISOString();
+}
+
 export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
   return prisma.product.findUnique({ where: { slug }, include: productInclude }) as Promise<ProductWithRelations | null>;
 }

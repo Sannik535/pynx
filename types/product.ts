@@ -21,6 +21,7 @@ export type ProductWithRelations = {
   slug: string;
   description: string | null;
   price: number;
+  compareAtPrice: number | null;
   brand: string | null;
   color: string | null;
   sku: string;
