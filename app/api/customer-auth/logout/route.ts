@@ -1,7 +1,3 @@
 import { NextResponse } from "next/server";
-import { apiBaseUrl, clearCustomerCookie, customerToken } from "@/lib/customer-session";
-export async function POST() {
-  const token = await customerToken();
-  if (token) { try { await fetch(apiBaseUrl + "/api/auth/customer/logout", { method: "POST", headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }); } catch { /* Clear browser session if the API is offline. */ } }
-  const response = NextResponse.json({ message: "Signed out." }); clearCustomerCookie(response); return response;
-}
+import { clearCustomerCookie, deleteCustomerSession } from "@/lib/customer-session";
+export async function POST() { await deleteCustomerSession(); const response = NextResponse.json({ success: true }); clearCustomerCookie(response); return response; }

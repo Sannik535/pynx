@@ -17,7 +17,7 @@ export default async function NewProductPage({
     <main className="mx-auto max-w-2xl px-6 py-10">
       <h1 className="text-2xl font-semibold">Add New Product</h1>
       <p className="mt-1 text-sm text-gray-500">
-        This saves through the PYNX API — the product will appear on{" "}
+        This saves to your store catalog and will appear on{" "}
         <code>/products</code> immediately after saving.
       </p>
 

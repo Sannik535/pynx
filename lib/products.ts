@@ -1,34 +1,25 @@
+import "server-only";
+import { prisma } from "@/lib/prisma";
 import type { ProductWithRelations } from "@/types/product";
 
-const apiBaseUrl = (process.env.PYNX_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+const productInclude = {
+  category: { select: { id: true, name: true, slug: true } },
+  images: { where: { variantId: null }, orderBy: { position: "asc" as const } },
+  variants: { include: { images: { orderBy: { position: "asc" as const } } } },
+};
 
-async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`PYNX API returned ${response.status} for ${path}. Start the Spring Boot API and check PYNX_API_URL.`);
-  }
-  return response.json() as Promise<T>;
+export async function getAllProducts(): Promise<ProductWithRelations[]> {
+  return prisma.product.findMany({ include: productInclude, orderBy: { createdAt: "desc" } }) as Promise<ProductWithRelations[]>;
 }
 
-function reviveProduct(product: ProductWithRelations): ProductWithRelations {
-  return { ...product, createdAt: new Date(product.createdAt) };
-}
-
-export async function getAllProducts() {
-  const products = await apiGet<ProductWithRelations[]>("/api/products");
-  return products.map(reviveProduct);
-}
-
-export async function getProductBySlug(slug: string) {
-  try {
-    const product = await apiGet<ProductWithRelations>(`/api/products/${encodeURIComponent(slug)}`);
-    return reviveProduct(product);
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("returned 404")) return null;
-    throw error;
-  }
+export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
+  return prisma.product.findUnique({ where: { slug }, include: productInclude }) as Promise<ProductWithRelations | null>;
 }
 
 export async function getCategories() {
-  return apiGet<Array<{ id: string; name: string; slug: string; description: string | null; image: string | null }>>("/api/categories");
+  const categories = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+    include: { _count: { select: { products: true } } },
+  });
+  return categories.map(({ _count, ...category }) => ({ ...category, productCount: _count.products }));
 }

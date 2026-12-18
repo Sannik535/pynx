@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
-import { apiBaseUrl, clearCustomerCookie, customerToken } from "@/lib/customer-session";
+import { prisma } from "@/lib/prisma";
+import { currentCustomer } from "@/lib/customer-session";
 export async function PUT(request: Request) {
- const token=await customerToken(); if(!token)return NextResponse.json({error:"Please sign in."},{status:401});
- let body:unknown; try{body=await request.json();}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
- try{const upstream=await fetch(apiBaseUrl+"/api/auth/customer/profile",{method:"PUT",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});const data=await upstream.json().catch(()=>({}));const response=NextResponse.json(data,{status:upstream.status});if(upstream.status===401)clearCustomerCookie(response);return response;}catch{return NextResponse.json({error:"Unable to connect to the PYNX API."},{status:503});}
+  const customer = await currentCustomer();
+  if (!customer) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const name = String(body.name ?? "").trim(), phone = String(body.phone ?? "").trim(), address = String(body.address ?? "").trim(), city = String(body.city ?? "").trim(), state = String(body.state ?? "").trim(), postalCode = String(body.postalCode ?? "").trim();
+  if (name.length < 2 || name.length > 100 || phone.replace(/\D/g, "").length < 10 || phone.replace(/\D/g, "").length > 15 || !address || address.length > 300 || !city || city.length > 100 || !state || state.length > 100 || !postalCode || postalCode.length > 20) return NextResponse.json({ error: "Complete each delivery address field with valid details." }, { status: 400 });
+  const updated = await prisma.customer.update({ where: { id: customer.id }, data: { fullName: name, phone, address, city, state, postalCode } });
+  return NextResponse.json({ id: updated.id, name: updated.fullName, email: updated.email, phone: updated.phone, address: updated.address, city: updated.city, state: updated.state, postalCode: updated.postalCode });
 }

@@ -1,14 +1,9 @@
 import { NextResponse } from "next/server";
-
-const apiBaseUrl = (process.env.PYNX_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
-
-export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
-  try {
-    const response = await fetch(apiBaseUrl + "/api/orders/" + encodeURIComponent(token), { cache: "no-store" });
-    const result = await response.json().catch(() => ({}));
-    return NextResponse.json(result, { status: response.status });
-  } catch {
-    return NextResponse.json({ error: "Unable to connect to the PYNX API." }, { status: 503 });
-  }
+import { prisma } from "@/lib/prisma";
+export async function GET(_request: Request, context: { params: Promise<{ token: string }> }) {
+  const { token } = await context.params;
+  const order = await prisma.order.findUnique({ where: { publicToken: token }, include: { items: { select: { productName: true, sku: true, color: true, size: true, unitPrice: true, quantity: true, lineTotal: true } } } });
+  if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  const { id, publicToken, customerId, customerName, email, phone, address, city, state, postalCode, country, ...safeOrder } = order;
+  return NextResponse.json({ ...safeOrder, currency: "INR" });
 }

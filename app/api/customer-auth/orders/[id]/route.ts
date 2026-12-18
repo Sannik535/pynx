@@ -1,14 +1,10 @@
 import { NextResponse } from "next/server";
-import { apiBaseUrl, clearCustomerCookie, customerToken } from "@/lib/customer-session";
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const token = await customerToken();
-  if (!token) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  const { id } = await params;
-  try {
-    const upstream = await fetch(apiBaseUrl + "/api/auth/customer/orders/" + encodeURIComponent(id), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-    const data = await upstream.json().catch(() => ({}));
-    const response = NextResponse.json(data, { status: upstream.status });
-    if (upstream.status === 401) clearCustomerCookie(response);
-    return response;
-  } catch { return NextResponse.json({ error: "Unable to connect to the PYNX API." }, { status: 503 }); }
+import { prisma } from "@/lib/prisma";
+import { currentCustomer } from "@/lib/customer-session";
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  const customer = await currentCustomer();
+  if (!customer) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
+  const { id } = await context.params;
+  const order = await prisma.order.findFirst({ where: { id, customerId: customer.id }, include: { items: true } });
+  return order ? NextResponse.json({ ...order, subtotal: order.subtotal.toString(), shipping: order.shipping.toString(), total: order.total.toString(), items: order.items.map(item => ({ ...item, unitPrice: item.unitPrice.toString(), lineTotal: item.lineTotal.toString() })) }) : NextResponse.json({ error: "Order not found." }, { status: 404 });
 }

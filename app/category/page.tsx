@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getAllProducts, getCategories } from "@/lib/products";
+export const dynamic = "force-dynamic";
 import { FilterSidebar } from "./FilterSidebar";
 import { SortAndView } from "./SortAndView";
 

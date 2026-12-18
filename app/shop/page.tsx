@@ -1,5 +1,6 @@
 import ProductGrid from "@/components/products/ProductGrid";
 import { getAllProducts } from "@/lib/products";
+export const dynamic = "force-dynamic";
 
 export default async function ShopPage() {
   const products = await getAllProducts();

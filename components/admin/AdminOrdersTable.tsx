@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-type OrderItem = { productName: string; sku: string; color: string | null; size: string | null; unitPrice: number; quantity: number; lineTotal: number };
+type OrderItem = { productName: string; sku: string; color: string | null; size: string | null; unitPrice: number | string; quantity: number; lineTotal: number | string };
 export type AdminOrder = {
   id: string; orderNumber: string; customerName: string; email: string; phone: string;
   address: string; city: string; state: string; postalCode: string; status: string;
-  paymentMethod: string; paymentStatus: string; subtotal: number; shipping: number;
-  total: number; createdAt: string; items: OrderItem[];
+  paymentMethod: string; paymentStatus: string; subtotal: number | string; shipping: number | string;
+  total: number | string; createdAt: string; items: OrderItem[];
 };
 const statusTransitions: Record<string, string[]> = {
   PLACED: ["PROCESSING", "CANCELLED"],
@@ -16,7 +16,7 @@ const statusTransitions: Record<string, string[]> = {
   DELIVERED: [],
   CANCELLED: [],
 };
-const formatINR = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount);
+const formatINR = (amount: number | string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(amount));
 
 export default function AdminOrdersTable({ initialOrders }: { initialOrders: AdminOrder[] }) {
   const [orders, setOrders] = useState(initialOrders);

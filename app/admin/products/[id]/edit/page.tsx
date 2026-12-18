@@ -28,7 +28,7 @@ export default async function EditProductPage({
     <main className="mx-auto max-w-2xl px-6 py-10">
       <h1 className="text-2xl font-semibold">Edit Product</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Updating <code>{product.name}</code> through the PYNX API. Changes appear on{" "}
+        Updating <code>{product.name}</code> in your store catalog. Changes appear on{" "}
         <code>/products</code> immediately after saving.
       </p>
 
