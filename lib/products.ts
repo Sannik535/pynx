@@ -104,3 +104,47 @@ export async function getCategories() {
   });
   return categories.map(({ _count, ...category }) => ({ ...category, productCount: _count.products }));
 }
+
+/** Categories with a stable product-photo choice that advances each Saturday (UTC). */
+export async function getHomepageCategories() {
+  const categories = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+    include: {
+      _count: { select: { products: true } },
+      products: {
+        where: { OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }] },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: {
+          images: { where: { variantId: null }, orderBy: { position: "asc" }, select: { url: true } },
+          variants: {
+            where: { stock: { gt: 0 } },
+            select: { images: { orderBy: { position: "asc" }, select: { url: true } } },
+          },
+        },
+      },
+    },
+  });
+
+  const now = new Date();
+  const utcDay = Math.floor(now.getTime() / 86_400_000);
+  const saturdayOffset = (now.getUTCDay() + 1) % 7;
+  const latestSaturday = utcDay - saturdayOffset;
+  const weekendIndex = Math.floor(latestSaturday / 7);
+
+  return categories.map(({ _count, products, ...category }) => {
+    const imageCandidates = Array.from(new Set([
+      category.image,
+      ...products.flatMap((product) => [
+        ...product.images.map((image) => image.url),
+        ...product.variants.flatMap((variant) => variant.images.map((image) => image.url)),
+      ]),
+    ].filter((image): image is string => Boolean(image))));
+
+    return {
+      ...category,
+      image: imageCandidates.length ? imageCandidates[weekendIndex % imageCandidates.length] : null,
+      productCount: _count.products,
+      availableProductCount: products.length,
+    };
+  });
+}

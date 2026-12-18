@@ -4,13 +4,13 @@ import Hero from "@/components/home/Hero";
 import NewArrivals from "@/components/home/Newarrivals";
 import Services from "@/components/home/Services";
 import Trending from "@/components/home/Trending";
-import { getCategories, getDailyTrendingProducts, getLatestProducts } from "@/lib/products";
+import { getHomepageCategories, getDailyTrendingProducts, getLatestProducts } from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [categories, trendingProducts, latestProducts] = await Promise.all([
-    getCategories(),
+    getHomepageCategories(),
     getDailyTrendingProducts(4),
     getLatestProducts(4),
   ]);
