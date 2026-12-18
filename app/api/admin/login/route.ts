@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { createAdminSession } from "@/lib/admin-auth";
+import { adminSessionCookie, createAdminSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { compare } from "bcryptjs";
 
@@ -21,6 +21,8 @@ export async function POST(request: Request) {
 
   const admin = await prisma.admin.findUnique({ where: { email } });
   if (!admin || !(await compare(password, admin.passwordHash))) return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
-  await createAdminSession(admin.id);
-  return NextResponse.json({ success: true });
+  const token = await createAdminSession(admin.id);
+  const response = NextResponse.json({ success: true });
+  response.cookies.set(adminSessionCookie.name, token, adminSessionCookie);
+  return response;
 }

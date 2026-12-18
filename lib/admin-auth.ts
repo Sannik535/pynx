@@ -10,7 +10,7 @@ function getSecret() {
 }
 
 export async function createAdminSession(adminId: string) {
-  const token = await new SignJWT({
+  return new SignJWT({
     adminId,
   })
     .setProtectedHeader({
@@ -19,17 +19,16 @@ export async function createAdminSession(adminId: string) {
     .setIssuedAt()
     .setExpirationTime("8h")
     .sign(getSecret());
-
-  const cookieStore = await cookies();
-
-  cookieStore.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  });
 }
+
+export const adminSessionCookie = {
+  name: COOKIE_NAME,
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 8,
+};
 
 export async function getAdminSessionToken() {
   const cookieStore = await cookies();
