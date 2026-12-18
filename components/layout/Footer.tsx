@@ -62,37 +62,10 @@ export default function Footer() {
 
               <li>
                 <Link
-                  href="/category/computing"
+                  href="/category"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Earbuds
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/category/gaming"
-                  className="text-sm text-gray-600 transition hover:text-black"
-                >
-                  Headsets
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/category/audio"
-                  className="text-sm text-gray-600 transition hover:text-black"
-                >
-                  Accessories
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/category/mobile"
-                  className="text-sm text-gray-600 transition hover:text-black"
-                >
-                  Cables
+                  Browse Categories
                 </Link>
               </li>
             </ul>

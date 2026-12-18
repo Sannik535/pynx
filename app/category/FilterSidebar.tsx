@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-type Category = { slug: string; name: string };
+type Category = { slug: string; name: string; productCount: number };
 
 type FilterSidebarProps = {
   categories: Category[];
@@ -13,6 +13,8 @@ type FilterSidebarProps = {
   selectedBrands: string[];
   selectedColors: string[];
   maxPrice: number;
+  priceCeiling: number;
+  hasActiveFilters: boolean;
 };
 
 export function FilterSidebar({
@@ -23,10 +25,19 @@ export function FilterSidebar({
   selectedBrands,
   selectedColors,
   maxPrice,
+  priceCeiling,
+  hasActiveFilters,
 }: FilterSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [draftPrice, setDraftPrice] = useState({ base: maxPrice, value: maxPrice });
+  const draftMaxPrice = draftPrice.base === maxPrice ? draftPrice.value : maxPrice;
+
+  function navigate(params: URLSearchParams) {
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   function updateParam(key: string, values: string[] | null) {
     const params = new URLSearchParams(searchParams.toString());
@@ -40,7 +51,7 @@ export function FilterSidebar({
     // any filter change resets pagination
     params.delete("page");
 
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    navigate(params);
   }
 
   function toggleCategory(slug: string) {
@@ -52,9 +63,17 @@ export function FilterSidebar({
 
   function setMaxPrice(value: number) {
     const params = new URLSearchParams(searchParams.toString());
-    params.set("maxPrice", String(value));
+    if (value >= priceCeiling) params.delete("maxPrice");
+    else params.set("maxPrice", String(value));
     params.delete("page");
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    navigate(params);
+  }
+
+  function clearFilters() {
+    const params = new URLSearchParams(searchParams.toString());
+    ["category", "brand", "color", "maxPrice", "page"].forEach((key) => params.delete(key));
+    setDraftPrice({ base: priceCeiling, value: priceCeiling });
+    navigate(params);
   }
 
   return (
@@ -72,7 +91,8 @@ export function FilterSidebar({
                 onChange={() => toggleCategory(category.slug)}
                 className="h-4 w-4 rounded border-black/30 accent-black"
               />
-              {category.name}
+              <span className="flex-1">{category.name}</span>
+              <span className="text-xs text-black/45">{category.productCount}</span>
             </label>
           ))}
           {categories.length === 0 && (
@@ -102,18 +122,30 @@ export function FilterSidebar({
       <FilterSection title="Price">
         <input
           type="range"
+          aria-label="Maximum price"
           min={0}
-          max={10000}
-          step={10}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          max={priceCeiling}
+          step={Math.max(1, Math.ceil(priceCeiling / 1000))}
+          value={draftMaxPrice}
+          onChange={(e) => setDraftPrice({ base: maxPrice, value: Number(e.target.value) })}
           className="w-full accent-black"
         />
         <div className="mt-2 flex items-center justify-between text-xs text-black/60">
-          <span>$0</span>
-          <span>{maxPrice >= 10000 ? "$10000+" : `$${maxPrice}`}</span>
+          <span>₹0</span>
+          <span>{draftMaxPrice >= priceCeiling ? `₹${priceCeiling.toLocaleString("en-IN")}+` : `₹${draftMaxPrice.toLocaleString("en-IN")}`}</span>
         </div>
+        {draftMaxPrice !== maxPrice && (
+          <button type="button" onClick={() => setMaxPrice(draftMaxPrice)} className="mt-3 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-black/80">
+            Apply price
+          </button>
+        )}
       </FilterSection>
+
+      {hasActiveFilters && (
+        <button type="button" onClick={clearFilters} className="text-sm font-medium text-blue-700 underline underline-offset-4 hover:text-blue-900">
+          Clear all filters
+        </button>
+      )}
     </aside>
   );
 }
@@ -157,8 +189,8 @@ function SearchableMultiSelect({
         setOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+      document.addEventListener("pointerdown", handleClickOutside);
+      return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   const filteredOptions = options.filter((option) =>
@@ -181,6 +213,8 @@ function SearchableMultiSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
         className="flex w-full items-center justify-between rounded-lg border border-black/20 px-3 py-2 text-left text-sm text-black/80 hover:border-black/40"
       >
         <span>
@@ -216,6 +250,7 @@ function SearchableMultiSelect({
         <div className="absolute z-20 mt-1 w-full rounded-lg border border-black/15 bg-white shadow-lg">
           <input
             type="text"
+            aria-label={placeholder}
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}

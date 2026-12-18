@@ -1,69 +1,42 @@
-import React from 'react';
+import Link from "next/link";
 
-interface Category {
-  id: string;
-  name: string;
-  image?: string;
-}
+type Category = { id: string; name: string; slug: string; image: string | null; productCount: number };
 
-interface CategoriesProps {
-  categories?: Category[];
-}
+export default function Categories({ categories }: { categories: Category[] }) {
+  const shopableCategories = categories.filter((category) => category.productCount > 0);
 
-const defaultCategories: Category[] = [
-  { id: '1', name: 'EARBUDS', image: '/images/earbuds.jpg' },
-  { id: '2', name: 'HEADSETS', image: '/images/headsets.jpg' },
-  { id: '3', name: 'WATCHES', image: '/images/watches.jpg' },
-  { id: '4', name: 'CABLES', image: '/images/cables.jpg' },
-  { id: '5', name: 'LIGHTS', image: '/images/lights.jpg' },
-  { id: '6', name: 'ACCESSORIES', image: '/images/accessories.jpg' },
-];
-
-export default function Categories({ categories = defaultCategories }: CategoriesProps) {
   return (
-    <section className="w-full py-16 px-6 sm:px-8 lg:px-12 bg-white">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Title */}
-        <h2 className="text-4xl sm:text-5xl font-bold text-center text-blue-600 mb-12">
-          SHOP BY CATEGORY
-        </h2>
-
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((category) => (
-            <div
-              key={category.id}
-              className="relative h-64 rounded-2xl overflow-hidden cursor-pointer group"
-            >
-              {/* Background Image */}
-              <div
-                className="absolute inset-0 bg-cover bg-center transition duration-300 group-hover:scale-110"
-                style={{
-                  backgroundImage: category.image
-                    ? `url(${category.image})`
-                    : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                }}
-              ></div>
-
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-blue-600/40 group-hover:bg-blue-600/50 transition duration-300"></div>
-
-              {/* Category Label */}
-              <div className="absolute inset-0 flex items-end p-6">
-                <h3 className="text-2xl font-bold text-white">
-                  {category.name}
-                </h3>
-              </div>
-
-              {/* Hover Effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center bg-black/20">
-                <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition">
-                  View Category
-                </button>
-              </div>
-            </div>
-          ))}
+    <section className="w-full bg-white px-6 py-16 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-4xl font-bold text-blue-600 sm:text-5xl">SHOP BY CATEGORY</h2>
+            <p className="mt-2 text-sm text-gray-600">Browse the categories currently in our store.</p>
+          </div>
+          <Link href="/category" className="shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-800">All categories</Link>
         </div>
+
+        {shopableCategories.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-600">Products will appear here as they are added to categories.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {shopableCategories.map((category) => (
+              <Link
+              key={category.id}
+              href={`/category?category=${encodeURIComponent(category.slug)}`}
+              className="group relative flex h-64 items-end overflow-hidden rounded-2xl bg-gradient-to-br from-slate-700 to-blue-900 p-6"
+            >
+                {category.image && <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center transition duration-300 group-hover:scale-105" style={{ backgroundImage: `url(${JSON.stringify(category.image)})` }} />}
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                <div className="relative z-10 text-white">
+                  <h3 className="text-2xl font-bold">{category.name}</h3>
+                  <p className="mt-1 text-sm text-white/80">{category.productCount} {category.productCount === 1 ? "product" : "products"}</p>
+                </div>
+                <span className="absolute bottom-7 right-6 z-10 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100">Browse →</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

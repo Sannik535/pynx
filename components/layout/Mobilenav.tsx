@@ -7,11 +7,9 @@ import { useCart } from "@/app/context/CartContext";
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Shop", href: "/products" },
-  { name: "Computing", href: "/category/computing" },
-  { name: "Gaming", href: "/category/gaming" },
-  { name: "Audio", href: "/category/audio" },
-  { name: "Mobile", href: "/category/mobile" },
-  { name: "Components", href: "/category/components" },
+  { name: "Categories", href: "/category" },
+  { name: "Deals", href: "/deals" },
+  { name: "New Arrivals", href: "/new-arrivals" },
 ];
 
 export default function MobileNav() {
