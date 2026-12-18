@@ -3,13 +3,11 @@ import { jwtVerify, SignJWT } from "jose";
 
 const COOKIE_NAME = "admin_session";
 
-const secret = process.env.ADMIN_SESSION_SECRET;
-
-if (!secret) {
-  throw new Error("ADMIN_SESSION_SECRET is not defined.");
+function getSecret() {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret) throw new Error("ADMIN_SESSION_SECRET is not configured.");
+  return new TextEncoder().encode(secret);
 }
-
-const SECRET = new TextEncoder().encode(secret);
 
 export async function createAdminSession(adminId: string) {
   const token = await new SignJWT({
@@ -20,7 +18,7 @@ export async function createAdminSession(adminId: string) {
     })
     .setIssuedAt()
     .setExpirationTime("8h")
-    .sign(SECRET);
+    .sign(getSecret());
 
   const cookieStore = await cookies();
 
@@ -39,7 +37,7 @@ export async function getAdminSessionToken() {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, getSecret());
     return typeof payload.adminId === "string" ? token : null;
   } catch {
     return null;
@@ -50,7 +48,7 @@ export async function getAdminSession() {
   const token = await getAdminSessionToken();
   if (!token) return null;
 
-  const { payload } = await jwtVerify(token, SECRET);
+  const { payload } = await jwtVerify(token, getSecret());
   return { adminId: payload.adminId as string };
 }
 

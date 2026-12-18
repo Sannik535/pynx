@@ -135,9 +135,10 @@ model OrderItem {
 
 model Customer {
   id           String            @id @default(cuid())
+  authUserId   String?           @unique
   email        String            @unique
   fullName     String
-  passwordHash String
+  passwordHash String?
   phone        String?
   address      String?
   city         String?

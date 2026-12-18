@@ -9,11 +9,14 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
+    "auth:migrate-customers": "tsx prisma/migrate-customers-to-supabase-auth.ts",
     "contract:emit": "prisma contract emit"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "jose": "^6.2.10",

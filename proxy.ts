@@ -1,54 +1,44 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-const secret = process.env.ADMIN_SESSION_SECRET;
-
-if (!secret) {
-  throw new Error("ADMIN_SESSION_SECRET is not defined");
+function adminSecret() {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  return secret ? new TextEncoder().encode(secret) : null;
 }
 
-const SECRET = new TextEncoder().encode(secret);
-
 export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (supabaseUrl && supabaseKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    });
+    await supabase.auth.getUser();
+  }
+
   const pathname = request.nextUrl.pathname;
-
-  // Allow the admin login page
-  if (
-    pathname === "/admin/login" ||
-    pathname.startsWith("/admin/login/")
-  ) {
-    return NextResponse.next();
-  }
-
-  // Ignore everything outside /admin
-  if (!pathname.startsWith("/admin")) {
-    return NextResponse.next();
-  }
-
+  if (!pathname.startsWith("/admin") || pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return response;
   const token = request.cookies.get("admin_session")?.value;
-
-  // No session → login
-  if (!token) {
-    return NextResponse.redirect(
-      new URL("/admin/login", request.url)
-    );
+  const secret = adminSecret();
+  if (token && secret) {
+    try { await jwtVerify(token, secret); return response; }
+    catch { /* Expired or invalid admin token; redirect below. */ }
   }
-
-  try {
-    await jwtVerify(token, SECRET);
-
-    return NextResponse.next();
-  } catch {
-    const response = NextResponse.redirect(
-      new URL("/admin/login", request.url)
-    );
-
-    response.cookies.delete("admin_session");
-
-    return response;
-  }
+  const redirectResponse = NextResponse.redirect(new URL("/admin/login", request.url));
+  redirectResponse.cookies.delete("admin_session");
+  response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie.name, cookie.value, cookie));
+  return redirectResponse;
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

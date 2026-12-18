@@ -20,10 +20,14 @@ Import the Git repository into Vercel with the repository root as the project ro
 
 - `DATABASE_URL`: Supabase PostgreSQL pooler connection string
 - `ADMIN_SESSION_SECRET`: long random secret used to sign the admin session
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase Auth project URL and publishable key for customer authentication
+- `SUPABASE_SECRET_KEY`: server-only Supabase key used to create customer accounts; never add a `NEXT_PUBLIC_` prefix
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: required for admin image uploads
 - `RESEND_API_KEY`, `MAIL_FROM`, `APP_PUBLIC_URL`: required for password recovery email; set `APP_PUBLIC_URL` to the deployed HTTPS URL
 
 Redeploy after setting environment variables. Do not prefix secrets with `NEXT_PUBLIC_`.
+
+In Supabase **Authentication → URL Configuration**, set the Site URL to the deployed Vercel URL and add `https://YOUR-VERCEL-DOMAIN/auth/callback` to the allowed redirect URLs. Existing customer records retain their existing order links. Before switching live traffic, run `npm run auth:migrate-customers` locally once with the Supabase URL, secret key, and database URL configured; it imports each legacy bcrypt hash and links the Supabase Auth ID to the existing customer row. Do not expose the secret key.
 
 ## 3. Confirm the deployment
 

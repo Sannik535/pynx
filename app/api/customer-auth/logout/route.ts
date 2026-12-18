@@ -1,3 +1,7 @@
 import { NextResponse } from "next/server";
-import { clearCustomerCookie, deleteCustomerSession } from "@/lib/customer-session";
-export async function POST() { await deleteCustomerSession(); const response = NextResponse.json({ success: true }); clearCustomerCookie(response); return response; }
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+export async function POST() {
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut();
+  return NextResponse.json({ success: true });
+}
