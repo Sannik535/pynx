@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startNavigationProgress } from "@/components/layout/NavigationProgress";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 
@@ -58,6 +59,7 @@ export default function CheckoutPage() {
         return;
       }
       clearCart();
+      startNavigationProgress();
       router.push("/order-confirmation/" + encodeURIComponent(result.publicToken));
     } catch {
       setError("We couldn't reach the checkout service. Please try again.");

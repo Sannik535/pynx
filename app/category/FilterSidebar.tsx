@@ -86,6 +86,7 @@ export function FilterSidebar({
               className="flex items-center gap-2 text-sm text-black/80"
             >
               <input
+                data-navigation-trigger
                 type="checkbox"
                 checked={selectedSlugs.includes(category.slug)}
                 onChange={() => toggleCategory(category.slug)}
@@ -135,14 +136,14 @@ export function FilterSidebar({
           <span>{draftMaxPrice >= priceCeiling ? `₹${priceCeiling.toLocaleString("en-IN")}+` : `₹${draftMaxPrice.toLocaleString("en-IN")}`}</span>
         </div>
         {draftMaxPrice !== maxPrice && (
-          <button type="button" onClick={() => setMaxPrice(draftMaxPrice)} className="mt-3 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-black/80">
+          <button type="button" data-navigation-trigger onClick={() => setMaxPrice(draftMaxPrice)} className="mt-3 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white hover:bg-black/80">
             Apply price
           </button>
         )}
       </FilterSection>
 
       {hasActiveFilters && (
-        <button type="button" onClick={clearFilters} className="text-sm font-medium text-blue-700 underline underline-offset-4 hover:text-blue-900">
+        <button type="button" data-navigation-trigger onClick={clearFilters} className="text-sm font-medium text-blue-700 underline underline-offset-4 hover:text-blue-900">
           Clear all filters
         </button>
       )}
@@ -235,6 +236,7 @@ function SearchableMultiSelect({
               {option}
               <button
                 type="button"
+                data-navigation-trigger
                 onClick={() => removeOption(option)}
                 aria-label={`Remove ${option}`}
                 className="text-black/40 hover:text-black"
@@ -267,6 +269,7 @@ function SearchableMultiSelect({
                   className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-black/80 hover:bg-black/5"
                 >
                   <input
+                    data-navigation-trigger
                     type="checkbox"
                     checked={selected.includes(option)}
                     onChange={() => toggleOption(option)}

@@ -26,6 +26,7 @@ export function SortAndView({
       <label className="flex items-center gap-2 text-sm text-slate-500">
         Sort by:
         <select
+          data-navigation-trigger
           value={sort}
           onChange={(event) => updateParam("sort", event.target.value)}
           className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-800"
@@ -40,6 +41,7 @@ export function SortAndView({
 
       <div className="flex overflow-hidden rounded-md border border-slate-200">
         <button
+          data-navigation-trigger
           type="button"
           aria-label="Grid view"
           onClick={() => updateParam("view", "grid")}
@@ -50,6 +52,7 @@ export function SortAndView({
           <GridIcon />
         </button>
         <button
+          data-navigation-trigger
           type="button"
           aria-label="List view"
           onClick={() => updateParam("view", "list")}
