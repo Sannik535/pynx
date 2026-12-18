@@ -1,11 +1,11 @@
 # PYNX
 
-PYNX is a technology and lifestyle storefront built with Next.js, React, TypeScript, Prisma, and PostgreSQL. It supports product/category browsing, product variants, cart and cash-on-delivery checkout, customer accounts, order history, password recovery, and admin catalog/order management. Product images use Cloudinary. The web app and server routes deploy together to Vercel; Supabase hosts PostgreSQL.
+PYNX is a technology and lifestyle storefront built with Next.js, React, TypeScript, Prisma, and PostgreSQL. It supports product/category browsing, product variants, cart and cash-on-delivery checkout, customer accounts, order history, password recovery, and admin catalog/order management. Supabase provides PostgreSQL, customer authentication, and product image storage. The web app and server routes deploy together to Vercel.
 
 ## Local setup
 
 1. Create a Supabase project and copy its PostgreSQL connection string into `DATABASE_URL` in `.env.local` (use a pooled connection string for runtime).
-2. Set `ADMIN_SESSION_SECRET` to a long random value. Configure Cloudinary and Resend variables if you need image uploads and password reset email; see `.env.example`.
+2. Set `ADMIN_SESSION_SECRET` to a long random value and configure the Supabase Auth variables in `.env.example`.
 3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the server-only `SUPABASE_SECRET_KEY` for customer authentication.
 4. Install dependencies with `npm install`.
 5. Apply the schema with `npx prisma migrate deploy`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then run `npx tsx prisma/seed.ts` to create the initial administrator.
