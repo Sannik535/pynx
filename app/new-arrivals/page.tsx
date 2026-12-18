@@ -1,151 +1,80 @@
-import Image from "next/image";
 import Link from "next/link";
+import ProductCard from "@/components/products/ProductCard";
+import { getLatestProductCount, getLatestProducts } from "@/lib/products";
 
-// Swap these for your real data source (Prisma query, CMS, etc.)
-const latestProducts = [
-  {
-    id: "aero-shell-parka",
-    name: "Aero-Shell Parka",
-    price: 450,
-    image: "/products/aero-shell-parka.jpg",
-    isNew: true,
-  },
-  {
-    id: "vector-cargo-pants",
-    name: "Vector Cargo Pants",
-    price: 320,
-    image: "/products/vector-cargo-pants.jpg",
-    isNew: true,
-  },
-  {
-    id: "modular-sling-bag",
-    name: "Modular Sling Bag",
-    price: 180,
-    image: "/products/modular-sling-bag.jpg",
-    isNew: true,
-  },
-];
+export const dynamic = "force-dynamic";
 
-export default function NewArrivalsPage() {
+export default async function NewArrivalsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+  const params = await searchParams;
+  const totalCount = await getLatestProductCount();
+  const pageCount = Math.max(1, Math.ceil(totalCount / 12));
+  const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
+  const requestedPage = Number.parseInt(rawPage ?? "1", 10);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(pageCount, requestedPage)) : 1;
+  const products = await getLatestProducts(12, (page - 1) * 12);
+
   return (
-    <main>
-      <HeroSection />
-      <LatestSection products={latestProducts} />
+    <main className="mx-auto max-w-7xl px-6 py-10 sm:px-8 lg:px-12">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500">
+        <Link href="/" className="hover:text-slate-900">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="text-slate-900">New Arrivals</span>
+      </nav>
+
+      <header className="mt-8 rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-800 px-6 py-12 text-white sm:px-10 sm:py-16">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200">Fresh from PYNX</p>
+        <h1 className="mt-3 text-4xl font-extrabold sm:text-6xl">New Arrivals</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
+          Explore the newest in-stock products added to the store. This list updates automatically as products are added in Admin; the NEW badge stays for 14 days.
+        </p>
+        <Link href="/products" className="mt-7 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-blue-50">
+          Browse all products
+        </Link>
+      </header>
+
+      <section className="py-12" aria-labelledby="latest-products-title">
+        <div className="mb-7 flex items-end justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <h2 id="latest-products-title" className="text-2xl font-bold text-slate-950">Latest additions</h2>
+            <p className="mt-1 text-sm text-slate-600">{totalCount === 0 ? "No products" : `Showing ${(page - 1) * 12 + 1}–${Math.min(page * 12, totalCount)} of ${totalCount}`}</p>
+          </div>
+        </div>
+
+        {products.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center">
+            <h3 className="font-semibold text-slate-900">No in-stock products yet</h3>
+            <p className="mt-2 text-sm text-slate-600">New products will appear here as soon as they are added and available.</p>
+            <Link href="/products" className="mt-5 inline-flex rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Browse products</Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => <ProductCard key={product.id} product={product} isNew={product.isNewArrival} />)}
+          </div>
+        )}
+
+        {pageCount > 1 && <Pagination page={page} pageCount={pageCount} />}
+      </section>
     </main>
   );
 }
 
-function HeroSection() {
+function Pagination({ page, pageCount }: { page: number; pageCount: number }) {
+  const start = Math.max(1, Math.min(page - 2, pageCount - 4));
+  const pages = Array.from({ length: Math.min(5, pageCount) }, (_, index) => start + index);
+
   return (
-    <section className="bg-indigo-50/40 px-6 pt-16 pb-20 md:pt-20 md:pb-24">
-      <div className="mx-auto max-w-3xl text-center">
-        <h1 className="text-5xl font-extrabold tracking-tight text-indigo-700 md:text-6xl">
-          Fresh Drops
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 md:text-lg">
-          Discover the latest iterations of high-fidelity technical apparel.
-          Engineered for the modern urban environment, featuring progressive
-          silhouettes and luminous material integration.
-        </p>
-      </div>
-
-      <div className="relative mx-auto mt-12 max-w-6xl">
-        <div className="relative aspect-[16/8] w-full overflow-hidden rounded-3xl bg-slate-200 md:aspect-[16/7]">
-          {/* Replace src with your hero image */}
-          <Image
-            src="/hero/new-arrivals-hero.jpg"
-            alt="Model wearing the new arrivals technical jacket and pants"
-            fill
-            priority
-            className="object-cover"
-            sizes="(min-width: 1280px) 1152px, 100vw"
-          />
-
-          <div className="absolute bottom-8 right-8 hidden items-center gap-2 md:flex">
-            <span className="rounded-md bg-white/90 px-4 py-2 text-sm font-medium text-slate-800 backdrop-blur">
-              New Arrivals
-            </span>
-            <div className="flex overflow-hidden rounded-md bg-white/90 backdrop-blur">
-              <button
-                type="button"
-                aria-label="Previous slide"
-                className="px-3 py-2 text-slate-500 transition hover:text-slate-900"
-              >
-                &larr;
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                className="px-3 py-2 text-slate-500 transition hover:text-slate-900"
-              >
-                &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-type Product = {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  isNew?: boolean;
-};
-
-function LatestSection({ products }: { products: Product[] }) {
-  return (
-    <section className="mx-auto max-w-6xl px-6 py-16 md:py-20">
-      <div className="flex items-baseline justify-between border-t border-slate-200 pt-10">
-        <h2 className="text-2xl font-bold text-slate-900">The Latest</h2>
-        <Link
-          href="/products"
-          className="text-sm font-medium text-indigo-600 transition hover:text-indigo-700"
-        >
-          View All
-        </Link>
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ProductCard({ product }: { product: Product }) {
-  return (
-    <Link
-      href={`/products/${product.id}`}
-      className="group block overflow-hidden rounded-2xl bg-indigo-50/60 transition hover:bg-indigo-50"
-    >
-      <div className="relative aspect-[4/5] w-full overflow-hidden">
-        {product.isNew && (
-          <span className="absolute left-4 top-4 z-10 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white">
-            NEW
-          </span>
-        )}
-        {/* Replace src with your product image */}
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          className="object-contain p-6 transition duration-300 group-hover:scale-[1.03]"
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 90vw"
-        />
-      </div>
-
-      <div className="px-5 pb-5 pt-2">
-        <h3 className="text-base font-semibold text-slate-900">
-          {product.name}
-        </h3>
-        <p className="mt-1 text-sm text-slate-600">${product.price}</p>
-      </div>
-    </Link>
+    <nav aria-label="New arrivals pages" className="mt-12 flex items-center justify-center gap-2">
+      {page > 1 ? <Link href={`/new-arrivals?page=${page - 1}`} aria-label="Previous page" className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Previous</Link> : <span aria-disabled="true" className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-400">Previous</span>}
+      {start > 1 && <>
+        <Link href="/new-arrivals?page=1" className="rounded-lg border border-slate-300 px-3 py-2 text-sm">1</Link>
+        {start > 2 && <span className="px-1 text-slate-400">…</span>}
+      </>}
+      {pages.map((number) => <Link key={number} href={`/new-arrivals?page=${number}`} aria-current={page === number ? "page" : undefined} className={`rounded-lg px-3 py-2 text-sm ${page === number ? "bg-slate-900 text-white" : "border border-slate-300 text-slate-700 hover:bg-slate-50"}`}>{number}</Link>)}
+      {start + pages.length - 1 < pageCount && <>
+        {start + pages.length < pageCount && <span className="px-1 text-slate-400">…</span>}
+        <Link href={`/new-arrivals?page=${pageCount}`} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">{pageCount}</Link>
+      </>}
+      {page < pageCount ? <Link href={`/new-arrivals?page=${page + 1}`} aria-label="Next page" className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Next</Link> : <span aria-disabled="true" className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-400">Next</span>}
+    </nav>
   );
 }

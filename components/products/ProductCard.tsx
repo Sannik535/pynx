@@ -4,15 +4,17 @@ import type { ProductWithRelations } from "@/types/product";
 
 type ProductCardProps = {
   product: ProductWithRelations;
+  isNew?: boolean;
 };
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, isNew = false }: ProductCardProps) {
   const image = product.images[0];
 
   return (
     <article className="group">
       <Link href={`/products/${product.slug}`}>
         <div className="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
+          {isNew && <span className="absolute left-3 top-3 z-10 rounded-full bg-blue-600 px-3 py-1 text-xs font-bold text-white">NEW</span>}
           {image ? (
             <Image
               src={image.url}

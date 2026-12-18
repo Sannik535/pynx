@@ -43,6 +43,7 @@ export async function updateProduct(formData: FormData) {
   revalidatePath("/shop");
   revalidatePath("/category");
   revalidatePath("/deals");
+  revalidatePath("/new-arrivals");
   revalidatePath("/");
   revalidatePath("/deals");
   redirect("/admin/products?updated=1");

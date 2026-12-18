@@ -68,6 +68,12 @@ export default function Footer() {
                   Browse Categories
                 </Link>
               </li>
+
+              <li>
+                <Link href="/new-arrivals" className="text-sm text-gray-600 transition hover:text-black">
+                  New Arrivals
+                </Link>
+              </li>
             </ul>
           </div>
 

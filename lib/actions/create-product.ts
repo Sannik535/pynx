@@ -41,6 +41,7 @@ export async function createProduct(formData: FormData) {
   revalidatePath("/shop");
   revalidatePath("/category");
   revalidatePath("/deals");
+  revalidatePath("/new-arrivals");
   revalidatePath("/");
   revalidatePath("/deals");
   revalidatePath("/admin/products");

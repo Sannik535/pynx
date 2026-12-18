@@ -12,6 +12,34 @@ export async function getAllProducts(): Promise<ProductWithRelations[]> {
   return prisma.product.findMany({ include: productInclude, orderBy: { createdAt: "desc" } }) as Promise<ProductWithRelations[]>;
 }
 
+/** Most recently added products that can currently be purchased. */
+const inStockProductFilter = {
+  OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }],
+};
+
+export type LatestProduct = ProductWithRelations & { isNewArrival: boolean };
+
+export async function getLatestProducts(limit = 12, skip = 0): Promise<LatestProduct[]> {
+  if (limit <= 0) return [];
+  const products = await prisma.product.findMany({
+    where: inStockProductFilter,
+    include: productInclude,
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: limit,
+    skip: Math.max(0, skip),
+  }) as ProductWithRelations[];
+  const now = Date.now();
+  const newArrivalCutoff = now - 14 * 24 * 60 * 60 * 1000;
+  return products.map((product) => ({
+    ...product,
+    isNewArrival: product.createdAt.getTime() >= newArrivalCutoff && product.createdAt.getTime() <= now,
+  }));
+}
+
+export function getLatestProductCount() {
+  return prisma.product.count({ where: inStockProductFilter });
+}
+
 /** Returns a stable daily window of in-stock catalog products. */
 export async function getDailyTrendingProducts(limit = 4): Promise<ProductWithRelations[]> {
   const products = await prisma.product.findMany({
