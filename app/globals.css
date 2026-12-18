@@ -24,6 +24,16 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.admin-layout) {
+    padding-bottom: 0;
+  }
+}
+
 @keyframes site-page-enter {
   from {
     opacity: 0;

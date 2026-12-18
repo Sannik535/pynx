@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from "next/link";
 
 interface FeaturedProps {
   collectionImage?: string;
@@ -8,14 +9,14 @@ export default function Featured({
   collectionImage = '/images/featured-collection.jpg'
 }: FeaturedProps) {
   return (
-    <section className="w-full py-16 px-6 sm:px-8 lg:px-12 bg-gray-50">
+    <section className="w-full bg-gray-50 px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
 
           {/* Left Side - Collection Image */}
           <div className="flex justify-center">
             <div
-              className="w-full h-96 sm:h-[500px] rounded-3xl bg-cover bg-center shadow-xl"
+              className="h-64 w-full rounded-3xl bg-cover bg-center shadow-xl sm:h-96 lg:h-[500px]"
               style={{
                 backgroundImage: collectionImage
                   ? `url(${collectionImage})`
@@ -32,21 +33,21 @@ export default function Featured({
             </span>
 
             {/* Main Heading */}
-            <h2 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-blue-600 mb-6 leading-tight">
+            <h2 className="mb-5 text-4xl font-bold leading-tight text-blue-600 sm:mb-6 sm:text-6xl lg:text-7xl">
               BUILT FOR<br />
               WHAT&apos;S NEXT
             </h2>
 
             {/* Description */}
-            <p className="text-lg text-gray-700 mb-8 leading-relaxed max-w-md">
+            <p className="mb-7 max-w-md text-base leading-relaxed text-gray-700 sm:mb-8 sm:text-lg">
               Built for creators on the move, it blends featherlight carbon-fiber strength with app-connected precision control.
             </p>
 
             {/* Call-to-Action Button */}
             <div>
-              <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 shadow-lg">
+              <Link href="/products" className="inline-flex rounded-lg bg-blue-600 px-7 py-3 font-semibold text-white shadow-lg transition duration-300 hover:bg-blue-700 sm:px-8">
                 EXPLORE COLLECTION
-              </button>
+              </Link>
             </div>
           </div>
 

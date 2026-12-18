@@ -101,7 +101,20 @@ export default function Navbar() {
 
         
         
-        <MobileNav />
+        <div className="flex items-center gap-1 md:hidden">
+          <Link
+            href="/cart"
+            aria-label={isReady && cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition hover:bg-slate-100"
+          >
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6" />
+              <circle cx="10" cy="20" r="1" /><circle cx="19" cy="20" r="1" />
+            </svg>
+            {isReady && cartCount > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">{cartCount > 99 ? "99+" : cartCount}</span>}
+          </Link>
+          <MobileNav />
+        </div>
       </nav>
 
      

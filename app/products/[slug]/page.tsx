@@ -18,8 +18,8 @@ export default async function ProductPage({
   }
 
   return (
-    <main className="mx-auto max-w-7xl bg-background px-6 py-8 text-foreground">
-      <nav className="flex items-center gap-2 text-sm text-foreground/60">
+    <main className="mx-auto max-w-7xl bg-background px-4 py-6 text-foreground sm:px-6 sm:py-8">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 overflow-x-auto whitespace-nowrap text-xs text-foreground/60 sm:text-sm">
         <Link href="/" className="hover:text-foreground">
           Home
         </Link>
@@ -35,7 +35,7 @@ export default async function ProductPage({
           {product.category.name}
         </Link>
         <span>&gt;</span>
-        <span className="font-medium text-foreground">{product.name}</span>
+        <span aria-current="page" className="max-w-[42vw] truncate font-medium text-foreground sm:max-w-none">{product.name}</span>
       </nav>
 
       <div className="mt-6">

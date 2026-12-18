@@ -72,7 +72,7 @@ function FlashDealsSection({ deals, nextRefreshAt }: { deals: DailyDeal[]; nextR
           <Link href="/products" className="mt-5 inline-flex rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Browse products</Link>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {deals.map((deal) => <DealCard key={deal.id} deal={deal} />)}
         </div>
       )}

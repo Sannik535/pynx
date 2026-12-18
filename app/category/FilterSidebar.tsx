@@ -31,6 +31,7 @@ export function FilterSidebar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftPrice, setDraftPrice] = useState({ base: maxPrice, value: maxPrice });
   const draftMaxPrice = draftPrice.base === maxPrice ? draftPrice.value : maxPrice;
 
@@ -78,6 +79,16 @@ export function FilterSidebar({
 
   return (
     <aside className="text-black">
+      <button
+        type="button"
+        onClick={() => setFiltersOpen((open) => !open)}
+        aria-expanded={filtersOpen}
+        className="mb-4 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-900 shadow-sm lg:hidden"
+      >
+        <span>Filter products</span>
+        <span className="text-blue-700">{filtersOpen ? "− Close" : "+ Open"}</span>
+      </button>
+      <div className={`${filtersOpen ? "block" : "hidden"} rounded-xl border border-slate-200 bg-slate-50 p-4 lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0`}>
       <FilterSection title="Products">
         <div className="flex flex-col gap-2">
           {categories.map((category) => (
@@ -147,6 +158,7 @@ export function FilterSidebar({
           Clear all filters
         </button>
       )}
+      </div>
     </aside>
   );
 }

@@ -78,12 +78,12 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-6 py-12">
+    <main className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       <Link href="/cart" className="text-sm text-gray-600 hover:text-black">← Back to cart</Link>
       <h1 className="mt-4 text-3xl font-bold">Checkout</h1>
       <p className="mt-2 text-gray-600">Cash on delivery · Orders are saved to your account when signed in</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
-        <form onSubmit={submitOrder} className="space-y-6 rounded-2xl border border-gray-200 p-6">
+        <form onSubmit={submitOrder} className="space-y-6 rounded-2xl border border-gray-200 p-4 sm:p-6">
           <h2 className="text-xl font-semibold">Delivery details</h2>
           {!profileChecked ? <p role="status" className="text-sm text-gray-500">Loading saved details…</p> : delivery.address ? <p className="text-sm text-green-700">Your saved delivery details have been filled in.</p> : null}
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -106,7 +106,7 @@ export default function CheckoutPage() {
             {submitting ? "Placing order…" : "Place order · " + formatINR(total)}
           </button>
         </form>
-        <aside className="h-fit rounded-2xl bg-gray-50 p-6">
+        <aside className="h-fit rounded-2xl bg-gray-50 p-4 sm:p-6 lg:sticky lg:top-6">
           <h2 className="text-xl font-semibold">Your order</h2>
           <div className="mt-5 space-y-4">
             {cartItems.map((item) => <div key={item.id} className="flex justify-between gap-4 text-sm">

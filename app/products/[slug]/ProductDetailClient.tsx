@@ -157,15 +157,15 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[100px_1fr_1fr]">
+    <div className="grid grid-cols-1 gap-6 sm:gap-10 lg:grid-cols-[100px_1fr_1fr]">
       {/* thumbnails */}
-      <div className="order-2 flex gap-3 lg:order-1 lg:flex-col">
+      <div className="order-2 flex max-w-full gap-2 overflow-x-auto pb-1 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0">
         {galleryImages.map((image, index) => (
           <button
             key={image.id}
             type="button"
             onClick={() => setActiveImageIndex(index)}
-            className={`relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg border transition ${
+            className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border transition sm:h-20 sm:w-20 ${
               index === activeImageIndex
                 ? "border-foreground"
                 : "border-foreground/15 hover:border-foreground/40"
@@ -206,7 +206,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
 
       {/* details */}
       <div className="order-3">
-        <h1 className="text-3xl font-bold text-foreground">{product.name}</h1>
+        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.name}</h1>
 
         <div className="mt-2 flex items-center gap-2 text-sm">
           <StarRating rating={product.rating ?? 0} />
@@ -292,7 +292,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
           </div>
         )}
 
-        <div className="mt-8 flex items-center gap-3">
+        <div className="mt-7 flex items-center gap-3 sm:mt-8">
           <div className="flex items-center rounded-lg border border-foreground/20">
             <button
               type="button"

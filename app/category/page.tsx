@@ -89,10 +89,10 @@ export default async function CategoryPage({
   };
 
   return (
-    <main className="mx-auto max-w-7xl bg-white px-6 py-10 text-black">
+    <main className="mx-auto max-w-7xl bg-white px-4 py-7 text-black sm:px-6 sm:py-10">
       <Breadcrumb title={selectedSlugs.length ? categories.filter((category) => selectedSlugs.includes(category.slug)).map((category) => category.name).join(", ") || "Selected Categories" : "All Products"} />
 
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-[240px_1fr] lg:gap-10">
         <FilterSidebar
           categories={categories.map((category) => ({
             slug: category.slug,
@@ -131,7 +131,7 @@ export default async function CategoryPage({
             <div
               className={
                 view === "grid"
-                  ? "mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+                  ? "mt-6 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-8 sm:gap-6 lg:grid-cols-4"
                   : "mt-8 flex flex-col gap-5"
               }
             >
@@ -164,7 +164,7 @@ function Breadcrumb({ title }: { title: string }) {
         <span>&gt;</span>
         <span className="text-black">{title}</span>
       </nav>
-      <h1 className="mt-3 text-4xl font-extrabold text-black">
+      <h1 className="mt-3 text-3xl font-extrabold text-black sm:text-4xl">
         {title}
       </h1>
     </div>

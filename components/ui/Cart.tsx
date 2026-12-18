@@ -30,11 +30,11 @@ export default function Cart() {
   }
 
   return <div className="min-h-screen bg-white">
-    <div className="border-b border-gray-200"><div className="mx-auto max-w-7xl px-6 py-6 sm:px-8 lg:px-12">
-      <h1 className="mb-2 text-4xl font-bold">PYNX</h1><h2 className="mb-2 text-3xl font-bold">Shopping Cart</h2>
+    <div className="border-b border-gray-200"><div className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-6 lg:px-12">
+      <h1 className="mb-2 text-3xl font-bold sm:text-4xl">PYNX</h1><h2 className="mb-2 text-2xl font-bold sm:text-3xl">Shopping Cart</h2>
       <p className="text-gray-600">{cartCount} items in your cart.</p>
     </div></div>
-    <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
+    <div className="mx-auto max-w-7xl px-4 py-7 sm:px-8 sm:py-12 lg:px-12">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="mb-8">
@@ -42,18 +42,18 @@ export default function Cart() {
             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200"><div className="h-full bg-black transition-all duration-300" style={{ width: Math.min(100, (subtotal / freeShippingThreshold) * 100) + "%" }} /></div>
           </div>
           <div className="mb-8 space-y-6">
-            <div className="grid grid-cols-12 gap-4 border-b border-gray-200 pb-4"><div className="col-span-6 text-sm font-semibold text-gray-800">PRODUCT</div><div className="col-span-3 text-sm font-semibold text-gray-800">QUANTITY</div><div className="col-span-3 text-right text-sm font-semibold text-gray-800">PRICE</div></div>
-            {cartItems.map((item) => <div key={item.id} className="grid grid-cols-12 gap-4 border-b border-gray-200 pb-6">
-              <div className="col-span-6 flex gap-4">
+            <div className="hidden grid-cols-12 gap-4 border-b border-gray-200 pb-4 sm:grid"><div className="col-span-6 text-sm font-semibold text-gray-800">PRODUCT</div><div className="col-span-3 text-sm font-semibold text-gray-800">QUANTITY</div><div className="col-span-3 text-right text-sm font-semibold text-gray-800">PRICE</div></div>
+            {cartItems.map((item) => <div key={item.id} className="grid grid-cols-12 gap-x-3 gap-y-4 rounded-xl border-b border-gray-200 pb-5 sm:gap-4 sm:rounded-none">
+              <div className="col-span-12 flex gap-3 sm:col-span-6 sm:gap-4">
                 <div className="h-20 w-20 flex-shrink-0 rounded-lg bg-gray-200"><div className="h-full w-full rounded-lg bg-cover bg-center" style={{ backgroundImage: item.image ? "url(" + item.image + ")" : "linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%)" }} /></div>
                 <div className="flex-1"><h3 className="font-semibold text-gray-900">{item.name}</h3>{item.color && <p className="text-sm text-gray-600">Color: {item.color}</p>}{item.size && <p className="text-sm text-gray-600">Size: {item.size}</p>}<button type="button" onClick={() => removeFromCart(item.id)} className="mt-2 text-sm text-gray-600 transition hover:text-red-600">Remove</button></div>
               </div>
-              <div className="col-span-3 flex items-center"><div className="flex items-center rounded-lg border border-gray-300"><button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-3 py-1 text-gray-600 hover:text-black">−</button><span className="border-x border-gray-300 px-4 py-1">{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + 1)} className="px-3 py-1 text-gray-600 hover:text-black">+</button></div></div>
-              <div className="col-span-3 flex items-center justify-between"><span className="font-semibold text-gray-900">{formatINR(item.price * item.quantity)}</span><button type="button" aria-label={"Remove " + item.name} onClick={() => removeFromCart(item.id)} className="text-gray-400 transition hover:text-red-600">×</button></div>
+              <div className="col-span-6 flex items-center sm:col-span-3"><div className="flex items-center rounded-lg border border-gray-300"><button type="button" aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, item.quantity - 1)} className="px-3 py-1 text-gray-600 hover:text-black">−</button><span className="border-x border-gray-300 px-4 py-1">{item.quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => updateQuantity(item.id, item.quantity + 1)} className="px-3 py-1 text-gray-600 hover:text-black">+</button></div></div>
+              <div className="col-span-6 flex items-center justify-between sm:col-span-3"><span className="font-semibold text-gray-900">{formatINR(item.price * item.quantity)}</span><button type="button" aria-label={"Remove " + item.name} onClick={() => removeFromCart(item.id)} className="text-gray-400 transition hover:text-red-600">×</button></div>
             </div>)}
           </div>
         </div>
-        <aside className="lg:col-span-1"><div className="sticky top-6 rounded-lg bg-gray-50 p-6">
+        <aside className="lg:col-span-1"><div className="rounded-lg bg-gray-50 p-4 sm:p-6 lg:sticky lg:top-6">
           <h3 className="mb-6 text-2xl font-bold">Order Summary</h3>
           <div className="mb-6 space-y-4 border-b border-gray-200 pb-6">
             <div className="flex justify-between"><span className="text-gray-600">Subtotal ({cartCount} items)</span><span className="font-semibold">{formatINR(subtotal)}</span></div>

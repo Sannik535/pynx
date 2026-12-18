@@ -14,16 +14,16 @@ export default async function NewArrivalsPage({ searchParams }: { searchParams: 
   const products = await getLatestProducts(12, (page - 1) * 12);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10 sm:px-8 lg:px-12">
+    <main className="mx-auto max-w-7xl px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-slate-500">
         <Link href="/" className="hover:text-slate-900">Home</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page" className="text-slate-900">New Arrivals</span>
       </nav>
 
-      <header className="mt-8 rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-800 px-6 py-12 text-white sm:px-10 sm:py-16">
+      <header className="mt-6 rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-800 px-5 py-9 text-white sm:mt-8 sm:px-10 sm:py-16">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200">Fresh from PYNX</p>
-        <h1 className="mt-3 text-4xl font-extrabold sm:text-6xl">New Arrivals</h1>
+        <h1 className="mt-3 text-3xl font-extrabold sm:text-6xl">New Arrivals</h1>
         <p className="mt-4 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
           Explore the newest in-stock products added to the store. This list updates automatically as products are added in Admin; the NEW badge stays for 14 days.
         </p>
@@ -47,7 +47,7 @@ export default async function NewArrivalsPage({ searchParams }: { searchParams: 
             <Link href="/products" className="mt-5 inline-flex rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Browse products</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {products.map((product) => <ProductCard key={product.id} product={product} isNew={product.isNewArrival} />)}
           </div>
         )}

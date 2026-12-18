@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import NavigationProgress from "@/components/layout/NavigationProgress";
 import PageMotion from "@/components/layout/PageMotion";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <PageMotion>{children}</PageMotion>
           </Suspense>
           <Footer />
+          <MobileBottomNav />
         </CartProvider>
       </body>
     </html>
