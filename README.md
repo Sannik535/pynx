@@ -4,7 +4,7 @@ PYNX is a technology and lifestyle storefront built with Next.js, React, TypeScr
 
 ## Local setup
 
-1. Create a Supabase project and copy its PostgreSQL connection string into `DATABASE_URL` in `.env.local` (use a pooled connection string for runtime).
+1. Create a Supabase project and set `DATABASE_URL` to the Transaction pooler URL (port 6543) and `DIRECT_URL` to the Session pooler URL (port 5432); see `.env.example`.
 2. Set `ADMIN_SESSION_SECRET` to a long random value and configure the Supabase Auth variables in `.env.example`.
 3. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and the server-only `SUPABASE_SECRET_KEY` for customer authentication.
 4. Install dependencies with `npm install`.

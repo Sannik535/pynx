@@ -4,7 +4,7 @@ The Next.js application, API routes, server actions, and Prisma data access depl
 
 ## 1. Prepare Supabase
 
-Create a Supabase project and choose a region near your customers. In **Project Settings → Database**, copy the connection string. For Vercel's serverless runtime, prefer Supabase's Session pooler URL with SSL enabled. Set it as `DATABASE_URL` in both local `.env.local` and Vercel project environment variables. Never commit credentials.
+Create a Supabase project and choose a region near your customers. In **Connect**, copy the Transaction pooler URL (port 6543) for runtime and the Session pooler URL (port 5432) for migrations. Set runtime as `DATABASE_URL` and session as `DIRECT_URL` locally. Vercel needs `DATABASE_URL`; keep connection counts low because serverless functions scale independently. Never commit credentials.
 
 Apply the committed Prisma migrations to the intended database:
 
@@ -18,7 +18,7 @@ Create the first admin using the seed workflow (`ADMIN_EMAIL=... ADMIN_PASSWORD=
 
 Import the Git repository into Vercel with the repository root as the project root. Vercel detects Next.js and uses `npm run build`. Add these server-only environment variables for Production (and Preview if desired):
 
-- `DATABASE_URL`: Supabase PostgreSQL pooler connection string
+- `DATABASE_URL`: Supabase Transaction pooler connection string (port 6543, append `pgbouncer=true`)
 - `ADMIN_SESSION_SECRET`: long random secret used to sign the admin session
 - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: Supabase Auth project URL and publishable key, used server-side
 - `SUPABASE_SECRET_KEY`: server-only Supabase key used to create customer accounts; never add a `NEXT_PUBLIC_` prefix
