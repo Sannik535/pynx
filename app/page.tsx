@@ -4,13 +4,18 @@ import Hero from "@/components/home/Hero";
 import NewArrivals from "@/components/home/Newarrivals";
 import Services from "@/components/home/Services";
 import Trending from "@/components/home/Trending";
+import { getDailyTrendingProducts } from "@/lib/products";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const trendingProducts = await getDailyTrendingProducts(4);
+
   return (
     <main>
       <Hero />
       <Categories />
-      <Trending />
+      <Trending products={trendingProducts} />
       <NewArrivals />
       <Featured />
       <Services />
