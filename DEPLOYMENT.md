@@ -20,7 +20,7 @@ Import the Git repository into Vercel with the repository root as the project ro
 
 - `DATABASE_URL`: Supabase PostgreSQL pooler connection string
 - `ADMIN_SESSION_SECRET`: long random secret used to sign the admin session
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: Supabase Auth project URL and publishable key for customer authentication
+- `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`: Supabase Auth project URL and publishable key, used server-side
 - `SUPABASE_SECRET_KEY`: server-only Supabase key used to create customer accounts; never add a `NEXT_PUBLIC_` prefix
 - `APP_PUBLIC_URL`: deployed HTTPS URL used for customer password reset redirects
 

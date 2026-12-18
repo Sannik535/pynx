@@ -5,9 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SECRET_KEY;
-if (!url || !serviceKey || !process.env.DATABASE_URL) throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, and DATABASE_URL first.");
+if (!url || !serviceKey || !process.env.DATABASE_URL) throw new Error("Set SUPABASE_URL, SUPABASE_SECRET_KEY, and DATABASE_URL first.");
 const supabase = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
