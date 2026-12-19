@@ -34,13 +34,13 @@ export default function OrderConfirmationPage() {
     return () => { active = false; };
   }, [token]);
 
-  if (error) return <main className="mx-auto min-h-[60vh] max-w-3xl px-6 py-16">
+  if (error) return <main className="mx-auto min-h-[60vh] max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
     <h1 className="text-2xl font-bold">We couldn’t load the order</h1><p className="mt-3 text-gray-600">{error}</p>
     <Link href="/shop" className="mt-6 inline-block underline">Return to shop</Link>
   </main>;
-  if (!order) return <main className="mx-auto min-h-[60vh] max-w-3xl px-6 py-16">Loading order confirmation…</main>;
+  if (!order) return <main className="mx-auto min-h-[60vh] max-w-3xl px-4 py-10 sm:px-6 sm:py-16">Loading order confirmation…</main>;
 
-  return <main className="mx-auto min-h-[60vh] max-w-3xl px-6 py-16">
+  return <main className="mx-auto min-h-[60vh] max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
     <p className="font-semibold text-green-700">Order placed</p>
     <h1 className="mt-2 text-3xl font-bold">Thank you for your order</h1>
     <p className="mt-3 text-gray-600">Order number: <span className="font-semibold text-gray-900">{order.orderNumber}</span></p>

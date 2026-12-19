@@ -68,9 +68,9 @@ export default function CheckoutPage() {
     }
   }
 
-  if (!isReady) return <main className="mx-auto min-h-[60vh] max-w-6xl px-6 py-16">Loading your cart…</main>;
+  if (!isReady) return <main className="mx-auto min-h-[60vh] max-w-6xl px-4 py-10 sm:px-6 sm:py-16">Loading your cart…</main>;
   if (!cartItems.length) {
-    return <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-start justify-center px-6 py-16">
+    return <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-start justify-center px-4 py-10 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-bold">Your cart is empty</h1>
       <p className="mt-3 text-gray-600">Add something from the shop before checking out.</p>
       <Link className="mt-6 rounded-lg bg-black px-5 py-3 font-semibold text-white" href="/shop">Continue shopping</Link>

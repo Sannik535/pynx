@@ -7,7 +7,7 @@ export default async function AdminCategoriesPage() {
   const categories = await adminApi<Array<{ id: string; name: string; slug: string; productCount: number }>>("/api/admin/categories");
 
   return (
-    <main className="px-8 py-8">
+    <main className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
       <h1 className="text-2xl font-semibold text-gray-900">Categories</h1>
       <p className="mt-1 text-sm text-gray-500">
         {categories.length} categor{categories.length === 1 ? "y" : "ies"}{" "}
@@ -16,7 +16,7 @@ export default async function AdminCategoriesPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
             {categories.length === 0 ? (
               <div className="p-10 text-center">
                 <p className="text-sm text-gray-500">
@@ -24,7 +24,7 @@ export default async function AdminCategoriesPage() {
                 </p>
               </div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[520px] text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 text-left text-xs font-medium tracking-wide text-gray-500">
                     <th className="px-5 py-3">Name</th>

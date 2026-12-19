@@ -14,7 +14,7 @@ export default async function NewProductPage({
   const categories = await adminApi<Array<{ id: string; name: string }>>("/api/admin/categories");
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6 sm:py-10">
       <h1 className="text-2xl font-semibold">Add New Product</h1>
       <p className="mt-1 text-sm text-gray-500">
         This saves to your store catalog and will appear on{" "}
@@ -52,7 +52,7 @@ export default async function NewProductPage({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Price (₹) *
@@ -80,7 +80,7 @@ export default async function NewProductPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700">Deal price (₹, optional)</label>
             <input name="dealPrice" type="number" step="0.01" min="0"  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black" placeholder="Discounted price" />
@@ -106,7 +106,7 @@ export default async function NewProductPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               SKU *
@@ -134,7 +134,7 @@ export default async function NewProductPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Rating (0–5)

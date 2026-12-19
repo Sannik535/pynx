@@ -11,7 +11,7 @@ const formatINR = (amount: number) => new Intl.NumberFormat("en-IN", {
 
 export default function Cart() {
   const { cartItems, updateQuantity, removeFromCart, cartCount, isReady } = useCart();
-  if (!isReady) return <div className="mx-auto min-h-[60vh] max-w-7xl px-6 py-16">Loading your cart…</div>;
+  if (!isReady) return <div className="mx-auto min-h-[60vh] max-w-7xl px-4 py-10 sm:px-6 sm:py-16">Loading your cart…</div>;
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const freeShippingThreshold = 300;

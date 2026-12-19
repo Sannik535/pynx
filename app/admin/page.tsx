@@ -19,14 +19,14 @@ export default async function AdminOverviewPage() {
   ];
 
   return (
-    <main className="px-8 py-8">
-      <div className="flex items-center justify-between">
+    <main className="px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">
           Dashboard Overview
         </h1>
         <Link
           href="/admin/products/new"
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          className="inline-flex w-full justify-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 sm:w-auto"
         >
           Add Product
         </Link>
@@ -38,7 +38,7 @@ export default async function AdminOverviewPage() {
             key={label}
             className="rounded-xl border border-gray-200 bg-white p-5"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-medium tracking-wide text-gray-500">
                 {label}
               </span>
@@ -71,11 +71,15 @@ export default async function AdminOverviewPage() {
 
       <div className="mt-6 rounded-xl border border-dashed border-gray-300 bg-white p-6">
         <h2 className="text-sm font-semibold text-gray-900">
-          Customers and Analytics aren&apos;t connected yet
+          Store activity
         </h2>
         <p className="mt-1 text-sm text-gray-500">
-          Customer accounts and analytics will be connected later. Review and update customer orders in the Orders section.
+          Review your customer accounts and sales performance.
         </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/admin/customers" className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">View customers</Link>
+          <Link href="/admin/analytics" className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">View analytics</Link>
+        </div>
       </div>
     </main>
   );
