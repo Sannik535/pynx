@@ -102,6 +102,7 @@ export default function Navbar() {
         
         
         <div className="flex items-center gap-1 md:hidden">
+          <SearchIcon />
           <Link
             href="/cart"
             aria-label={isReady && cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}

@@ -68,6 +68,7 @@ export default async function EditProductPage({
               name="price"
               type="number"
               step="0.01"
+              min="0"
               required
               defaultValue={product.price}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
@@ -121,6 +122,8 @@ export default async function EditProductPage({
             <input
               name="stock"
               type="number"
+              min="0"
+              step="1"
               defaultValue={product.stock}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
             />

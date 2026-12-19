@@ -9,8 +9,16 @@ export async function currentCustomer() {
   if (!user) return null;
   const customer = await prisma.customer.findUnique({ where: { authUserId: user.id } });
   if (!customer) return null;
-  const { passwordHash, ...profile } = customer;
-  return { ...profile, name: profile.fullName };
+  return {
+    id: customer.id,
+    email: customer.email,
+    name: customer.fullName,
+    phone: customer.phone,
+    address: customer.address,
+    city: customer.city,
+    state: customer.state,
+    postalCode: customer.postalCode,
+  };
 }
 
 export function clearCustomerCookie(response: NextResponse) {

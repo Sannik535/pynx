@@ -19,6 +19,7 @@ type SearchParams = {
   sort?: string | string[];
   view?: string | string[];
   page?: string | string[];
+  q?: string | string[];
 };
 
 function firstParam(value: string | string[] | undefined) {
@@ -44,6 +45,8 @@ export default async function CategoryPage({
   const selectedSlugs = splitParam(params.category);
   const selectedBrands = splitParam(params.brand);
   const selectedColors = splitParam(params.color);
+  const searchTerm = (firstParam(params.q) ?? "").trim().slice(0, 100);
+  const normalizedSearch = searchTerm.toLowerCase();
   const highestProductPrice = allProducts.reduce((highest, product) => Math.max(highest, product.price), 0);
   const priceCeiling = Math.max(DEFAULT_PRICE_CEILING, Math.ceil(highestProductPrice / 1000) * 1000);
   const requestedMaxPrice = Number(firstParam(params.maxPrice));
@@ -61,6 +64,7 @@ export default async function CategoryPage({
   const colors = Array.from(new Set(allProducts.map((product) => product.color?.trim()).filter((color): color is string => Boolean(color)))).sort((a, b) => a.localeCompare(b));
   const filteredProducts = allProducts.filter((product) =>
     product.price <= maxPrice &&
+    (!normalizedSearch || [product.name, product.description ?? "", product.category.name, product.brand ?? ""].some((value) => value.toLowerCase().includes(normalizedSearch))) &&
     (selectedSlugs.length === 0 || selectedSlugs.includes(product.category.slug)) &&
     (selectedBrands.length === 0 || (product.brand !== null && selectedBrands.includes(product.brand.trim()))) &&
     (selectedColors.length === 0 || (product.color !== null && selectedColors.includes(product.color.trim())))
@@ -80,6 +84,7 @@ export default async function CategoryPage({
   const page = Number.isFinite(requestedPage) ? Math.max(1, Math.min(totalPages, requestedPage)) : 1;
   const products = sortedProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const baseParams: SearchParams = {
+    ...(searchTerm ? { q: searchTerm } : {}),
     ...(selectedSlugs.length ? { category: selectedSlugs.join(",") } : {}),
     ...(selectedBrands.length ? { brand: selectedBrands.join(",") } : {}),
     ...(selectedColors.length ? { color: selectedColors.join(",") } : {}),
@@ -90,7 +95,7 @@ export default async function CategoryPage({
 
   return (
     <main className="mx-auto max-w-7xl bg-white px-4 py-7 text-black sm:px-6 sm:py-10">
-      <Breadcrumb title={selectedSlugs.length ? categories.filter((category) => selectedSlugs.includes(category.slug)).map((category) => category.name).join(", ") || "Selected Categories" : "All Products"} />
+      <Breadcrumb title={searchTerm ? `Search: ${searchTerm}` : selectedSlugs.length ? categories.filter((category) => selectedSlugs.includes(category.slug)).map((category) => category.name).join(", ") || "Selected Categories" : "All Products"} />
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:mt-8 lg:grid-cols-[240px_1fr] lg:gap-10">
         <FilterSidebar
@@ -126,7 +131,7 @@ export default async function CategoryPage({
           <div className="mt-6 border-t border-black/10" />
 
           {products.length === 0 ? (
-            <EmptyState hasActiveFilters={Boolean(selectedSlugs.length || selectedBrands.length || selectedColors.length || maxPrice < priceCeiling)} />
+            <EmptyState hasActiveFilters={Boolean(selectedSlugs.length || selectedBrands.length || selectedColors.length || maxPrice < priceCeiling)} searchTerm={searchTerm} />
           ) : (
             <div
               className={
@@ -164,23 +169,23 @@ function Breadcrumb({ title }: { title: string }) {
         <span>&gt;</span>
         <span className="text-black">{title}</span>
       </nav>
-      <h1 className="mt-3 text-3xl font-extrabold text-black sm:text-4xl">
+      <h1 className="mt-3 break-words text-3xl font-extrabold text-black sm:text-4xl">
         {title}
       </h1>
     </div>
   );
 }
 
-function EmptyState({ hasActiveFilters }: { hasActiveFilters: boolean }) {
+function EmptyState({ hasActiveFilters, searchTerm }: { hasActiveFilters: boolean; searchTerm: string }) {
   return (
     <div className="mt-16 rounded-xl border border-dashed border-black/15 py-16 text-center">
       <p className="text-sm font-medium text-black">
-        {hasActiveFilters ? "No products match these filters." : "No products are available yet."}
+        {searchTerm ? `No products match “${searchTerm}”.` : hasActiveFilters ? "No products match these filters." : "No products are available yet."}
       </p>
-      {hasActiveFilters && (
+      {(hasActiveFilters || searchTerm) && (
         <>
-          <p className="mt-1 text-sm text-black/60">Try widening your price range or clearing a category.</p>
-          <Link href="/category" className="mt-4 inline-flex rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-black/80">Clear filters</Link>
+          <p className="mt-1 text-sm text-black/60">{searchTerm ? "Try a different search or browse the full catalog." : "Try widening your price range or clearing a category."}</p>
+          <Link href="/category" className="mt-4 inline-flex rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-black/80">{searchTerm ? "Clear search and filters" : "Clear filters"}</Link>
         </>
       )}
     </div>
@@ -317,12 +322,14 @@ function Pagination({
   function pageHref(page: number) {
     const query = new URLSearchParams();
     const category = firstParam(baseParams.category);
+    const search = firstParam(baseParams.q);
     const brand = firstParam(baseParams.brand);
     const color = firstParam(baseParams.color);
     const maxPrice = firstParam(baseParams.maxPrice);
     const sort = firstParam(baseParams.sort);
     const view = firstParam(baseParams.view);
     if (category) query.set("category", category);
+    if (search) query.set("q", search);
     if (brand) query.set("brand", brand);
     if (color) query.set("color", color);
     if (maxPrice) query.set("maxPrice", maxPrice);

@@ -21,28 +21,9 @@ export default function Footer() {
               peripherals, mobile devices and components.
             </p>
 
-            {/* Social links */}
-            <div className="mt-6 flex gap-4">
-              <Link
-                href="#"
-                className="text-sm text-gray-500 transition hover:text-black"
-              >
-                Instagram
-              </Link>
-
-              <Link
-                href="#"
-                className="text-sm text-gray-500 transition hover:text-black"
-              >
-                Facebook
-              </Link>
-
-              <Link
-                href="#"
-                className="text-sm text-gray-500 transition hover:text-black"
-              >
-                X
-              </Link>
+            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
+              <Link href="/deals" className="text-sm text-gray-500 transition hover:text-black">Current deals</Link>
+              <Link href="/account" className="text-sm text-gray-500 transition hover:text-black">Your account</Link>
             </div>
           </div>
 
@@ -84,122 +65,94 @@ export default function Footer() {
             <ul className="mt-5 space-y-3">
               <li>
                 <Link
-                  href="/contact"
+                  href="/account"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Contact Us
+                  Account &amp; orders
                 </Link>
               </li>
 
               <li>
                 <Link
-                  href="/shipping"
+                  href="/account/forgot-password"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Shipping & Delivery
+                  Password help
                 </Link>
               </li>
 
               <li>
                 <Link
-                  href="/returns"
+                  href="/checkout"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Returns & Refunds
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/faq"
-                  className="text-sm text-gray-600 transition hover:text-black"
-                >
-                  FAQ
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/track-order"
-                  className="text-sm text-gray-600 transition hover:text-black"
-                >
-                  Track Order
+                  Checkout &amp; payment
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Company */}
+          {/* Discover */}
           <div>
-            <h3 className="text-sm font-semibold">Company</h3>
+            <h3 className="text-sm font-semibold">Discover</h3>
 
             <ul className="mt-5 space-y-3">
               <li>
                 <Link
-                  href="/about"
+                  href="/deals"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  About PYNX
+                  Deals
                 </Link>
               </li>
 
               <li>
                 <Link
-                  href="/careers"
+                  href="/new-arrivals"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Careers
+                  New arrivals
                 </Link>
               </li>
 
               <li>
                 <Link
-                  href="/privacy"
+                  href="/category"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Privacy Policy
+                  Categories
                 </Link>
               </li>
 
               <li>
                 <Link
-                  href="/terms"
+                  href="/products"
                   className="text-sm text-gray-600 transition hover:text-black"
                 >
-                  Terms & Conditions
+                  All products
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Newsletter */}
+        {/* Featured links */}
         <div className="mt-16 border-t border-gray-200 pt-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h3 className="text-sm font-semibold">
-                Stay in the loop
+                Shop the latest
               </h3>
 
               <p className="mt-1 text-sm text-gray-600">
-                Get updates on new products, launches and exclusive offers.
+                Browse new arrivals and current deals from the PYNX catalog.
               </p>
             </div>
 
-            <form className="flex w-full max-w-md">
-              <input
-                type="email"
-                placeholder="Enter your email"
-                className="min-w-0 flex-1 rounded-l-md border border-gray-300 px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-black"
-              />
-
-              <button
-                type="submit"
-                className="rounded-r-md bg-black px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800"
-              >
-                Subscribe
-              </button>
-            </form>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/new-arrivals" className="rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800">New arrivals</Link>
+              <Link href="/deals" className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-900 transition hover:bg-gray-50">Browse deals</Link>
+            </div>
           </div>
         </div>
 

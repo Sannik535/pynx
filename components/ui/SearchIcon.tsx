@@ -1,18 +1,21 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 export default function SearchIcon() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsSearchOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isSearchOpen]);
 
   const handleSearchToggle = () => {
     setIsSearchOpen(!isSearchOpen);
-    setSearchQuery('');
-  };
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Search query:', searchQuery);
-    // Add your search logic here
+    if (!isSearchOpen) window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   return (
@@ -48,19 +51,21 @@ export default function SearchIcon() {
           ></div>
 
           {/* Search Box */}
-          <div className="absolute top-12 right-0 z-50 w-80 sm:w-96">
-            <form onSubmit={handleSearch} className="relative">
+          <div role="dialog" aria-modal="true" aria-label="Search products" className="fixed inset-x-4 top-20 z-50 w-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-96">
+            <form action="/category" method="get" role="search" className="relative">
               <input
+                ref={inputRef}
+                name="q"
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search products..."
-                className="w-full px-4 py-3 rounded-lg border-2 border-blue-600 focus:outline-none focus:border-blue-700 shadow-lg"
+                autoComplete="off"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-12 text-slate-900 shadow-xl outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                 autoFocus
               />
               <button
                 type="submit"
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-600 hover:text-blue-700"
+                aria-label="Search products"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
               >
                 <svg
                   className="w-5 h-5"
@@ -78,15 +83,6 @@ export default function SearchIcon() {
               </button>
             </form>
 
-            {/* Search Results (Optional) */}
-            {searchQuery && (
-              <div className="mt-4 bg-white rounded-lg shadow-lg p-4 max-h-96 overflow-y-auto">
-                <p className="text-gray-600 text-sm">
-                  Search results for “{searchQuery}”
-                </p>
-                {/* Add your search results here */}
-              </div>
-            )}
           </div>
         </>
       )}

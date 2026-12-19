@@ -10,6 +10,7 @@ export interface CartItem {
   image?: string;
   price: number;
   quantity: number;
+  availableStock?: number;
 }
 
 interface CartContextType {
@@ -40,31 +41,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           setCartItems(parsed.filter((item): item is CartItem =>
             item && typeof item.id === "string" &&
             typeof item.name === "string" &&
-            Number.isFinite(item.price) &&
-            Number.isInteger(item.quantity) && item.quantity > 0
+            typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0 &&
+            Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 20 &&
+            (item.availableStock === undefined || (Number.isInteger(item.availableStock) && item.availableStock >= 0))
           ));
         }
       }
     } catch {
-      localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable in private browsing. */ }
     } finally {
       setIsReady(true);
     }
   }, []);
 
   useEffect(() => {
-    if (isReady) localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+    if (!isReady) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems)); } catch { /* Keep the in-memory cart usable if storage is full or blocked. */ }
   }, [cartItems, isReady]);
 
   const addToCart = (item: CartItem) => {
     setCartItems((previous) => {
       const existing = previous.find((entry) => entry.id === item.id);
+      const maxQuantity = Math.min(20, Math.max(0, item.availableStock ?? 20));
+      if (maxQuantity === 0) return previous;
       if (existing) {
         return previous.map((entry) =>
-          entry.id === item.id ? { ...entry, quantity: entry.quantity + item.quantity } : entry
+          entry.id === item.id ? { ...entry, quantity: Math.min(maxQuantity, entry.quantity + item.quantity), availableStock: item.availableStock ?? entry.availableStock } : entry
         );
       }
-      return [...previous, item];
+      return [...previous, { ...item, quantity: Math.min(maxQuantity, item.quantity) }];
     });
   };
 
@@ -75,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart(id);
       return;
     }
-    setCartItems((previous) => previous.map((item) => item.id === id ? { ...item, quantity } : item));
+    setCartItems((previous) => previous.map((item) => item.id === id ? { ...item, quantity: Math.min(quantity, 20, item.availableStock ?? 20) } : item));
   };
 
   const clearCart = () => setCartItems([]);

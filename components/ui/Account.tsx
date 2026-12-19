@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image";
 import React, { useState } from 'react';
 
 interface Order {
@@ -89,9 +90,12 @@ export default function Account({ user = defaultUser, orders = defaultOrders }: 
         {/* User Welcome Card */}
         <div className="mb-8 flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-gray-400 flex-shrink-0">
-            <img
+            <Image
               src="https://via.placeholder.com/48"
               alt="User"
+              width={48}
+              height={48}
+              unoptimized
               className="w-full h-full rounded-full object-cover"
             />
           </div>

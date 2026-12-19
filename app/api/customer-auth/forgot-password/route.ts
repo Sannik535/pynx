@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!email) return NextResponse.json({ error: "Enter your email address." }, { status: 400 });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   const base = process.env.APP_PUBLIC_URL?.replace(/\/$/, "");
   if (!base) return NextResponse.json({ error: "Password recovery is not configured." }, { status: 503 });
   const supabase = await createSupabaseServerClient();

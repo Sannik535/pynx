@@ -41,7 +41,7 @@ export function SortAndView({
 
       <div className="flex overflow-hidden rounded-md border border-slate-200">
         <button
-          data-navigation-trigger
+          data-navigation-trigger={view !== "grid" ? "" : undefined}
           type="button"
           aria-label="Grid view"
           onClick={() => updateParam("view", "grid")}
@@ -52,7 +52,7 @@ export function SortAndView({
           <GridIcon />
         </button>
         <button
-          data-navigation-trigger
+          data-navigation-trigger={view !== "list" ? "" : undefined}
           type="button"
           aria-label="List view"
           onClick={() => updateParam("view", "list")}

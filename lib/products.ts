@@ -43,7 +43,7 @@ export function getLatestProductCount() {
 /** Returns a stable daily window of in-stock catalog products. */
 export async function getDailyTrendingProducts(limit = 4): Promise<ProductWithRelations[]> {
   const products = await prisma.product.findMany({
-    where: { stock: { gt: 0 } },
+    where: { OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }] },
     include: productInclude,
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   }) as ProductWithRelations[];

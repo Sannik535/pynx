@@ -142,6 +142,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
       image: activeImage?.url,
       price: product.price,
       quantity,
+      availableStock,
     };
   }
 
@@ -308,7 +309,7 @@ export function ProductDetailClient({ product }: { product: ProductDetail }) {
             <button
               type="button"
               onClick={() =>
-                setQuantity((q) => Math.min(availableStock || 1, q + 1))
+                setQuantity((q) => Math.min(20, availableStock || 1, q + 1))
               }
               className="flex h-11 w-11 items-center justify-center text-foreground/70 hover:text-foreground"
               aria-label="Increase quantity"

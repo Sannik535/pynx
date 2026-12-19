@@ -6,6 +6,15 @@ import { Prisma } from "@prisma/client";
 
 const includeProduct = { category: { select: { id: true, name: true, slug: true } }, images: { where: { variantId: null }, orderBy: { position: "asc" as const } }, variants: { include: { images: { orderBy: { position: "asc" as const } } } } };
 const slugify = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || randomUUID();
+async function uniqueProductSlug(name: string, currentId?: string) {
+  const base = slugify(name);
+  let slug = base;
+  while (true) {
+    const existing = await prisma.product.findUnique({ where: { slug }, select: { id: true } });
+    if (!existing || existing.id === currentId) return slug;
+    slug = `${base}-${randomUUID().slice(0, 8)}`;
+  }
+}
 const plain = (value: unknown): unknown => value instanceof Prisma.Decimal ? value.toString() : Array.isArray(value) ? value.map(plain) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, plain(item)])) : value;
 const stringValue = (value: unknown) => typeof value === "string" ? value : "";
 
@@ -47,11 +56,22 @@ export async function adminApi<T>(path: string, init: RequestInit = {}): Promise
       const sku = stringValue(body.sku).trim();
       const price = Number(String(body.price ?? ""));
       const compareAtPrice = body.compareAtPrice === null || body.compareAtPrice === undefined || body.compareAtPrice === "" ? null : Number(String(body.compareAtPrice));
+      const stock = Number(String(body.stock ?? 0));
+      const rating = body.rating === null ? null : Number(String(body.rating ?? 0));
       if (!Number.isFinite(price) || price < 0) throw new Error("Enter a valid non-negative selling price.");
       if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= price)) throw new Error("Compare-at price must be greater than the selling price.");
+      if (!Number.isSafeInteger(stock) || stock < 0) throw new Error("Stock must be a whole number greater than or equal to zero.");
+      if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) throw new Error("Rating must be between zero and five.");
       if (!name || !sku) throw new Error("Product name and SKU are required.");
-      const data = { name, slug: slugify(name), description: stringValue(body.description).trim() || null, price, compareAtPrice, brand: stringValue(body.brand).trim() || null, color: stringValue(body.color).trim() || null, sku, stock: Number(String(body.stock ?? 0)), rating: body.rating === null ? null : Number(String(body.rating ?? 0)), categoryId: category.id };
-      const saved = method === "POST" ? await prisma.product.create({ data, include: includeProduct }) : await prisma.product.update({ where: { id }, data, include: includeProduct });
+      const data = { name, slug: slugify(name), description: stringValue(body.description).trim() || null, price, compareAtPrice, brand: stringValue(body.brand).trim() || null, color: stringValue(body.color).trim() || null, sku, stock, rating, categoryId: category.id };
+      let slug: string;
+      if (method === "PUT" && id) {
+        const current = await prisma.product.findUniqueOrThrow({ where: { id }, select: { name: true, slug: true } });
+        slug = current.name === name ? current.slug : await uniqueProductSlug(name, id);
+      } else {
+        slug = await uniqueProductSlug(name);
+      }
+      const saved = method === "POST" ? await prisma.product.create({ data: { ...data, slug }, include: includeProduct }) : await prisma.product.update({ where: { id }, data: { ...data, slug }, include: includeProduct });
       const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
       const validImages = images.filter((image): image is Record<string, unknown> => Boolean(image) && typeof image === "object" && !Array.isArray(image) && typeof image.url === "string" && Boolean(image.url));
       await prisma.$transaction([prisma.productImage.deleteMany({ where: { productId: saved.id, variantId: null } }), ...validImages.map((image, position) => prisma.productImage.create({ data: { productId: saved.id, url: String(image.url), alt: stringValue(image.alt) || saved.name, publicId: stringValue(image.publicId) || null, position } }))]);

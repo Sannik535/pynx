@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Enter your name, email, and password." }, { status: 400 });
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
@@ -13,14 +14,23 @@ export async function POST(request: Request) {
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
   if (error || !data.user) return NextResponse.json({ error: error?.message ?? "Unable to create your account." }, { status: 400 });
+  let createdCustomerId: string | null = null;
   try {
     const customer = await prisma.customer.create({ data: { authUserId: data.user.id, email, fullName: name } });
+    createdCustomerId = customer.id;
     const supabase = await createSupabaseServerClient();
     const signedIn = await supabase.auth.signInWithPassword({ email, password });
     if (signedIn.error) throw signedIn.error;
     return NextResponse.json({ customer: { id: customer.id, name: customer.fullName, email: customer.email } }, { status: 201 });
   } catch (error) {
-    await admin.auth.admin.deleteUser(data.user.id);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create your account." }, { status: 409 });
+    if (createdCustomerId) {
+      await prisma.customer.delete({ where: { id: createdCustomerId } }).catch(() => undefined);
+    }
+    await admin.auth.admin.deleteUser(data.user.id).catch(() => undefined);
+    const isDuplicate = Boolean(error && typeof error === "object" && "code" in error && error.code === "P2002");
+    return NextResponse.json(
+      { error: isDuplicate ? "An account with this email already exists." : "Unable to create your account right now. Please try again." },
+      { status: isDuplicate ? 409 : 502 },
+    );
   }
 }

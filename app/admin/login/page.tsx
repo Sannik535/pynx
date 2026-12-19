@@ -35,6 +35,8 @@ export default function AdminLoginPage() {
         return;
       }
 
+      // Reload so the protected admin layout reads the newly set HttpOnly session cookie.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/admin");
     } catch {
       setError("Unable to connect to the server.");

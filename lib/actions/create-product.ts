@@ -19,6 +19,7 @@ export async function createProduct(formData: FormData) {
   }
 
   const images = parseImages(formData.get("images"));
+  const imageAlt = String(formData.get("imageAlt") ?? "").trim() || name;
 
   await adminApi("/api/admin/products", {
     method: "POST",
@@ -32,15 +33,13 @@ export async function createProduct(formData: FormData) {
       stock: Number(formData.get("stock") ?? 0),
       rating: formData.get("rating") ? Number(formData.get("rating")) : null,
       category,
-      images,
-      imageAlt: String(formData.get("imageAlt") ?? "").trim() || name,
+      images: images.map((image, index) => ({ ...image, alt: index === 0 ? imageAlt : image.alt || name })),
     }),
   });
 
   revalidatePath("/products");
   revalidatePath("/shop");
   revalidatePath("/category");
-  revalidatePath("/deals");
   revalidatePath("/new-arrivals");
   revalidatePath("/");
   revalidatePath("/deals");
