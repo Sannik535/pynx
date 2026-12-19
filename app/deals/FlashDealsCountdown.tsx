@@ -35,7 +35,7 @@ export function FlashDealsCountdown({ nextRefreshAt }: { nextRefreshAt: string }
   return (
     <div className="flex items-center gap-2 text-sm font-medium text-rose-600" aria-live="polite">
       <ClockIcon />
-      <span>Next lineup in {secondsLeft === null ? "--:--:--" : formatTime(secondsLeft)}</span>
+      <span>Offers update in {secondsLeft === null ? "--:--:--" : formatTime(secondsLeft)}</span>
     </div>
   );
 }

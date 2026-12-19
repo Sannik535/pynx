@@ -1,11 +1,11 @@
-import React from 'react';
+import { Gem, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 
 interface Service {
   id: string;
   title: string;
   description: string;
-  icon: string;
-  iconBgColor: string;
+  icon: typeof Gem;
+  tone: string;
 }
 
 interface ServicesProps {
@@ -15,59 +15,54 @@ interface ServicesProps {
 const defaultServices: Service[] = [
   {
     id: '1',
-    title: 'PREMIUM QUALITY',
-    description: 'Engineered with cutting-edge materials for ultimate durability and performance.',
-    icon: '💎',
-    iconBgColor: 'bg-cyan-200',
+    title: "THOUGHTFULLY SELECTED",
+    description: "Tech and accessories chosen for useful features and dependable performance.",
+    icon: Gem,
+    tone: "bg-sky-50 text-sky-700 ring-sky-100",
   },
   {
     id: '2',
-    title: 'FAST DELIVERY',
-    description: 'Complimentary global express shipping on all orders over $300.',
-    icon: '🚚',
-    iconBgColor: 'bg-blue-200',
+    title: "DELIVERY THAT'S CLEAR",
+    description: "Free delivery on orders over ₹300. Shipping details appear at checkout.",
+    icon: Truck,
+    tone: "bg-indigo-50 text-indigo-700 ring-indigo-100",
   },
   {
     id: '3',
-    title: 'SECURE PAYMENTS',
-    description: 'End-to-end encryption ensures your transactions are completely safe.',
-    icon: '🔒',
-    iconBgColor: 'bg-blue-300',
+    title: "PROTECTED CHECKOUT",
+    description: "Your account and checkout use a secure connection to protect your details.",
+    icon: ShieldCheck,
+    tone: "bg-emerald-50 text-emerald-700 ring-emerald-100",
   },
   {
     id: '4',
-    title: 'EXTENDED WARRANTY',
-    description: 'Comprehensive coverage and easy returns for peace of mind on every purchase.',
-    icon: '↻',
-    iconBgColor: 'bg-red-200',
+    title: "WARRANTY DETAILS",
+    description: "Check each product listing for its warranty coverage and support information.",
+    icon: RotateCcw,
+    tone: "bg-amber-50 text-amber-700 ring-amber-100",
   },
 ];
 
 export default function Services({ services = defaultServices }: ServicesProps) {
   return (
-    <section className="w-full bg-gradient-to-b from-gray-100 to-gray-50 px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
-      <div className="max-w-7xl mx-auto">
-        {/* Services Grid */}
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-8 lg:grid-cols-4">
-          {services.map((service) => (
-            <div key={service.id} className="flex flex-col items-start">
-              {/* Icon Circle */}
-              <div
-                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full transition duration-300 hover:scale-110 sm:mb-6 sm:h-20 sm:w-20 ${service.iconBgColor}`}
-              >
-                <span className="text-2xl sm:text-3xl">{service.icon}</span>
+    <section aria-label="Shopping with PYNX" className="w-full border-y border-slate-200/80 bg-slate-50 px-4 py-10 sm:px-8 sm:py-14 lg:px-12">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">The PYNX standard</p>
+            <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">A better way to shop tech</h2>
+          </div>
+          <span className="hidden rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 sm:inline-flex">Shop with confidence</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map(({ id, title, description, icon: Icon, tone }) => (
+            <article key={id} className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md sm:p-6">
+              <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition-transform duration-200 group-hover:scale-105 ${tone}`}>
+                <Icon aria-hidden="true" size={22} strokeWidth={1.8} />
               </div>
-
-              {/* Service Title */}
-              <h3 className="text-sm font-bold text-blue-600 mb-3 tracking-wide">
-                {service.title}
-              </h3>
-
-              {/* Service Description */}
-              <p className="text-sm text-gray-700 leading-relaxed">
-                {service.description}
-              </p>
-            </div>
+              <h3 className="text-xs font-bold tracking-[0.12em] text-slate-900">{title}</h3>
+              <p className="mt-2.5 text-sm leading-6 text-slate-600">{description}</p>
+            </article>
           ))}
         </div>
       </div>

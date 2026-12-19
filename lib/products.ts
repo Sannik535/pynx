@@ -9,7 +9,20 @@ const productInclude = {
 };
 
 export async function getAllProducts(): Promise<ProductWithRelations[]> {
-  return prisma.product.findMany({ include: productInclude, orderBy: { createdAt: "desc" } }) as Promise<ProductWithRelations[]>;
+  const products = await prisma.product.findMany({ include: productInclude, orderBy: { createdAt: "desc" } }) as ProductWithRelations[];
+  return products.map(applyActiveDeal);
+}
+
+export function getEffectiveProductPrice(product: Pick<ProductWithRelations, "price" | "dealPrice" | "dealStartsAt" | "dealEndsAt">, now = new Date()) {
+  if (product.dealPrice === null) return product.price;
+  if (product.dealStartsAt && product.dealStartsAt > now) return product.price;
+  if (product.dealEndsAt && product.dealEndsAt < now) return product.price;
+  return product.dealPrice;
+}
+
+function applyActiveDeal(product: ProductWithRelations) {
+  const price = getEffectiveProductPrice(product);
+  return price < product.price ? { ...product, price, compareAtPrice: product.price } : product;
 }
 
 /** Most recently added products that can currently be purchased. */
@@ -52,7 +65,7 @@ export async function getWeeklyCreatorCollection() {
   const weekIndex = Math.floor(latestSaturday / 7);
   if (!eligible.length) return { featured: null, categories: [], weekStartsAt: new Date(latestSaturday * 86_400_000).toISOString() };
 
-  const picked = eligible[((weekIndex % eligible.length) + eligible.length) % eligible.length].product;
+  const picked = applyActiveDeal(eligible[((weekIndex % eligible.length) + eligible.length) % eligible.length].product);
   const pickedImages = [...picked.images, ...picked.variants.flatMap((variant) => variant.images)];
   const weeklyImage = pickedImages.length ? pickedImages[weekIndex % pickedImages.length] : null;
   const categoryCounts = new Map<string, { id: string; name: string; slug: string; count: number }>();
@@ -91,7 +104,7 @@ export async function getLatestProducts(limit = 12, skip = 0): Promise<LatestPro
   const now = Date.now();
   const newArrivalCutoff = now - 14 * 24 * 60 * 60 * 1000;
   return products.map((product) => ({
-    ...product,
+    ...applyActiveDeal(product),
     isNewArrival: product.createdAt.getTime() >= newArrivalCutoff && product.createdAt.getTime() <= now,
   }));
 }
@@ -102,20 +115,29 @@ export function getLatestProductCount() {
 
 /** Returns a stable daily window of in-stock catalog products. */
 export async function getDailyTrendingProducts(limit = 4): Promise<ProductWithRelations[]> {
+  if (limit <= 0) return [];
   const products = await prisma.product.findMany({
-    where: { OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }] },
+    where: inStockProductFilter,
     include: productInclude,
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   }) as ProductWithRelations[];
-
-  if (!products.length || limit <= 0) return [];
-
-  // Rotate the window once per UTC day. With four products, their order rotates;
-  // as the catalog grows, the four featured products change each day as well.
+  if (!products.length) return [];
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const sales = await prisma.orderItem.findMany({
+    where: { productId: { not: null }, order: { createdAt: { gte: since }, status: { not: "CANCELLED" } } },
+    select: { productId: true, quantity: true },
+  });
+  const unitsByProduct = new Map<string, number>();
+  for (const sale of sales) if (sale.productId) unitsByProduct.set(sale.productId, (unitsByProduct.get(sale.productId) ?? 0) + sale.quantity);
   const day = Math.floor(Date.now() / 86_400_000);
-  const start = day % products.length;
-  const count = Math.min(limit, products.length);
-  return Array.from({ length: count }, (_, index) => products[(start + index) % products.length]);
+  const tieRotation = day % products.length;
+  const tieOrder = new Map(products.map((product, index) => [product.id, (index - tieRotation + products.length) % products.length]));
+  const ranked = [...products].sort((a, b) => (unitsByProduct.get(b.id) ?? 0) - (unitsByProduct.get(a.id) ?? 0) || (tieOrder.get(a.id) ?? 0) - (tieOrder.get(b.id) ?? 0));
+  if (!ranked.some((product) => (unitsByProduct.get(product.id) ?? 0) > 0)) {
+    const startIndex = day % ranked.length;
+    return Array.from({ length: Math.min(limit, ranked.length) }, (_, index) => applyActiveDeal(ranked[(startIndex + index) % ranked.length]));
+  }
+  return ranked.slice(0, limit).map(applyActiveDeal);
 }
 
 export type DailyDeal = ProductWithRelations & { compareAtPrice: number; discountPercent: number };
@@ -123,38 +145,47 @@ export type DailyDeal = ProductWithRelations & { compareAtPrice: number; discoun
 /** Selects real, in-stock products with a configured compare-at price and rotates them daily. */
 export async function getDailyDeals(limit = 4): Promise<DailyDeal[]> {
   if (limit <= 0) return [];
-
+  const now = new Date();
   const candidates = await prisma.product.findMany({
     where: {
-      compareAtPrice: { not: null },
-      OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }],
+      OR: [{ dealPrice: { not: null } }, { compareAtPrice: { not: null } }],
+      AND: [
+        inStockProductFilter,
+        { OR: [{ dealStartsAt: null }, { dealStartsAt: { lte: now } }] },
+        { OR: [{ dealEndsAt: null }, { dealEndsAt: { gte: now } }] },
+      ],
     },
     include: productInclude,
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   }) as ProductWithRelations[];
-
   const deals = candidates.flatMap((product) => {
-    const compareAtPrice = product.compareAtPrice;
-    if (compareAtPrice === null || compareAtPrice <= product.price) return [];
-    const discountPercent = Math.round((1 - product.price / compareAtPrice) * 100);
-    return discountPercent > 0 ? [{ ...product, compareAtPrice, discountPercent }] : [];
+    const salePrice = product.dealPrice ?? product.price;
+    const referencePrice = product.dealPrice !== null ? product.price : product.compareAtPrice;
+    if (referencePrice === null || referencePrice <= salePrice) return [];
+    const discountPercent = Math.round((1 - salePrice / referencePrice) * 100);
+    return discountPercent > 0 ? [{ ...product, price: salePrice, compareAtPrice: referencePrice, discountPercent }] : [];
   });
-
   if (!deals.length) return [];
-
   const utcDay = Math.floor(Date.now() / 86_400_000);
-  const start = utcDay % deals.length;
-  const count = Math.min(limit, deals.length);
-  return Array.from({ length: count }, (_, index) => deals[(start + index) % deals.length]);
+  const startIndex = utcDay % deals.length;
+  return Array.from({ length: Math.min(limit, deals.length) }, (_, index) => deals[(startIndex + index) % deals.length]);
 }
 
-export function getNextDailyDealRefresh() {
-  const nextUtcDay = Math.floor(Date.now() / 86_400_000) + 1;
-  return new Date(nextUtcDay * 86_400_000).toISOString();
+export async function getNextDealRefreshAt() {
+  const nextUtcDay = new Date((Math.floor(Date.now() / 86_400_000) + 1) * 86_400_000);
+  const now = new Date();
+  const candidates = await prisma.product.findMany({
+    where: { OR: [{ dealPrice: { not: null } }, { compareAtPrice: { not: null } }], AND: [inStockProductFilter] },
+    select: { dealStartsAt: true, dealEndsAt: true },
+  });
+  const boundaries = candidates.flatMap(({ dealStartsAt, dealEndsAt }) => [dealStartsAt, dealEndsAt]).filter((date): date is Date => Boolean(date && date > now));
+  const next = boundaries.reduce((earliest, date) => date < earliest ? date : earliest, nextUtcDay);
+  return next.toISOString();
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
-  return prisma.product.findUnique({ where: { slug }, include: productInclude }) as Promise<ProductWithRelations | null>;
+  const product = await prisma.product.findUnique({ where: { slug }, include: productInclude }) as ProductWithRelations | null;
+  return product ? applyActiveDeal(product) : null;
 }
 
 export async function getCategories() {

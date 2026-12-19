@@ -10,11 +10,14 @@ export async function updateProduct(formData: FormData) {
   const price = Number(formData.get("price"));
   const compareAtInput = String(formData.get("compareAtPrice") ?? "").trim();
   const compareAtPrice = compareAtInput ? Number(compareAtInput) : null;
+  const dealPriceInput = String(formData.get("dealPrice") ?? "").trim();
+  const dealPrice = dealPriceInput ? Number(dealPriceInput) : null;
   const sku = String(formData.get("sku") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
   if (!id || !name || !sku || !category || !Number.isFinite(price) || price < 0) {
     throw new Error("Enter a valid name, SKU, category, and non-negative price.");
   }
+  if (dealPrice !== null && (!Number.isFinite(dealPrice) || dealPrice <= 0 || dealPrice >= price)) throw new Error("Deal price must be greater than zero and lower than the regular price.");
   if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= price)) {
     throw new Error("Compare-at price must be greater than the selling price.");
   }
@@ -29,6 +32,9 @@ export async function updateProduct(formData: FormData) {
       description: String(formData.get("description") ?? "").trim(),
       price,
       compareAtPrice,
+      dealPrice,
+      dealStartsOn: String(formData.get("dealStartsOn") ?? ""),
+      dealEndsOn: String(formData.get("dealEndsOn") ?? ""),
       brand: String(formData.get("brand") ?? "").trim(),
       sku,
       stock: Number(formData.get("stock") ?? 0),

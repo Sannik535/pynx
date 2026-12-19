@@ -36,3 +36,15 @@ In Supabase **Authentication → URL Configuration**, set the Site URL to the de
 - Verify a password reset email after configuring Supabase Auth SMTP.
 
 Online payments are not implemented. Supabase database/storage/auth and Vercel usage may incur charges; review provider pricing and limits before operating a commercial store.
+
+## Transactional order emails
+
+Order confirmations and order-status updates are sent through the Resend email API. Verify a sending domain with Resend, create a restricted sending API key, then add `RESEND_API_KEY` and `ORDER_EMAIL_FROM` to Vercel Production and local environment settings. Set `STORE_SUPPORT_EMAIL` to the customer support address. These are server-only variables; do not use a `NEXT_PUBLIC_` prefix. If email variables are missing or delivery fails, the order still succeeds and the email is skipped. Test a COD order and a status change after configuration.
+
+## Deal schedules and request limits
+
+Product deal start/end dates use India Standard Time. The scheduled deal and shared Postgres rate-limit tables are created by the new Prisma migrations. Apply migrations to Supabase before deploying code that uses them:
+
+```sh
+npx prisma migrate deploy
+```

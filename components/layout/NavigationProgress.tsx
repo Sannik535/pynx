@@ -13,6 +13,7 @@ export default function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const [visible, setVisible] = useState(false);
   const pending = useRef(false);
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,6 +76,15 @@ export default function NavigationProgress() {
   }, [pathname, search, clearTimers]);
 
   if (!visible) return null;
+
+  if (isAdmin) {
+    return (
+      <div role="status" aria-live="polite" aria-label="Loading admin page" className="fixed inset-x-0 top-0 z-[120] h-1 overflow-hidden bg-blue-100">
+        <span aria-hidden="true" className="admin-navigation-progress absolute inset-y-0 left-0 w-[32%] rounded-full bg-blue-600" />
+        <span className="sr-only">Loading admin page…</span>
+      </div>
+    );
+  }
 
   return (
     <div

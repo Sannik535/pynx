@@ -1,17 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getDailyDeals, getNextDailyDealRefresh, type DailyDeal } from "@/lib/products";
+import { getDailyDeals, getNextDealRefreshAt, type DailyDeal } from "@/lib/products";
 import { FlashDealsCountdown } from "./FlashDealsCountdown";
 
 export const dynamic = "force-dynamic";
 
 export default async function DealsPage() {
-  const deals = await getDailyDeals(4);
+  const [deals, nextRefreshAt] = await Promise.all([getDailyDeals(4), getNextDealRefreshAt()]);
 
   return (
     <main>
       <HeroSection deals={deals} />
-      <FlashDealsSection deals={deals} nextRefreshAt={getNextDailyDealRefresh()} />
+      <FlashDealsSection deals={deals} nextRefreshAt={nextRefreshAt} />
     </main>
   );
 }
@@ -33,7 +33,7 @@ function HeroSection({ deals }: { deals: DailyDeal[] }) {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-6 text-blue-100 sm:text-base">
             {deals.length
-              ? "Real products and current prices from the PYNX catalog. The featured deal lineup refreshes daily."
+              ? "Real products and current prices from the PYNX catalog. Scheduled offers start and expire automatically; the featured lineup also rotates daily."
               : "We’ll show offers here when products have an active sale price. Browse the full catalog in the meantime."}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -62,7 +62,7 @@ function FlashDealsSection({ deals, nextRefreshAt }: { deals: DailyDeal[]; nextR
             {deals.length ? "Discounts are based on the product prices set in the catalog." : "There are no discounted, in-stock products at the moment."}
           </p>
         </div>
-        {deals.length > 0 && <FlashDealsCountdown nextRefreshAt={nextRefreshAt} />}
+        <FlashDealsCountdown nextRefreshAt={nextRefreshAt} />
       </div>
 
       {deals.length === 0 ? (

@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSameOriginRequest } from "@/lib/request-security";
+import { enforceRateLimit } from "@/lib/rate-limit";
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
+  try { const limited = await enforceRateLimit(request, "customer-register", 5, 3600000); if (limited) return limited; } catch { return NextResponse.json({ error: "Service is temporarily unavailable. Please try again." }, { status: 503 }); }
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Enter your name, email, and password." }, { status: 400 });
   const name = typeof body.name === "string" ? body.name.trim() : "";

@@ -4,9 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { currentCustomer } from "@/lib/customer-session";
 import { Prisma } from "@prisma/client";
 import { isSameOriginRequest } from "@/lib/request-security";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { sendOrderConfirmationEmail } from "@/lib/order-email";
 
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
+  try { const limited = await enforceRateLimit(request, "checkout", 5, 600000); if (limited) return limited; } catch { return NextResponse.json({ error: "Service is temporarily unavailable. Please try again." }, { status: 503 }); }
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.items) || !body.items.length || body.items.length > 40) return NextResponse.json({ error: "Your cart is empty or invalid." }, { status: 400 });
   const field = (key: string, max: number) => typeof body[key] === "string" && body[key].trim().length <= max ? body[key].trim() : "";
@@ -23,7 +26,9 @@ export async function POST(request: Request) {
         const variant = await tx.productVariant.findUnique({ where: { id: itemId }, include: { product: true } });
         const product = variant ? variant.product : await tx.product.findUnique({ where: { id: itemId } });
         if (!product) throw new Error("A product in your cart is no longer available.");
-        const price = new Prisma.Decimal(product.price), lineTotal = price.mul(quantity);
+        const now = new Date();
+        const scheduledDealActive = product.dealPrice !== null && (!product.dealStartsAt || product.dealStartsAt <= now) && (!product.dealEndsAt || product.dealEndsAt >= now);
+        const price = new Prisma.Decimal(scheduledDealActive ? product.dealPrice! : product.price), lineTotal = price.mul(quantity);
         if (variant) { const changed = await tx.productVariant.updateMany({ where: { id: variant.id, stock: { gte: quantity } }, data: { stock: { decrement: quantity } } }); if (!changed.count) throw new Error(`${product.name} does not have enough stock.`); }
         else { const changed = await tx.product.updateMany({ where: { id: product.id, stock: { gte: quantity } }, data: { stock: { decrement: quantity } } }); if (!changed.count) throw new Error(`${product.name} does not have enough stock.`); }
         subtotal = subtotal.add(lineTotal);
@@ -31,9 +36,10 @@ export async function POST(request: Request) {
       }
       const shipping = subtotal.gte(300) ? new Prisma.Decimal(0) : new Prisma.Decimal(50), total = subtotal.add(shipping);
       const order = await tx.order.create({ data: { orderNumber: `PNX-${randomUUID().slice(0, 12).toUpperCase()}`, publicToken: randomUUID(), customerName: name, email, phone, address, city, state, postalCode, country: "India", subtotal, shipping, total, status: "PLACED", paymentMethod: "COD", paymentStatus: "UNPAID", customerId: customer?.id ?? null, items: { create: lines } } });
-      return { orderNumber: order.orderNumber, publicToken: order.publicToken, subtotal: subtotal.toFixed(2), shipping: shipping.toFixed(2), total: total.toFixed(2), currency: "INR" };
+      return { confirmation: { orderNumber: order.orderNumber, publicToken: order.publicToken, subtotal: subtotal.toFixed(2), shipping: shipping.toFixed(2), total: total.toFixed(2), currency: "INR" }, email: { to: order.email, customerName: order.customerName, orderNumber: order.orderNumber, publicToken: order.publicToken, total: total.toFixed(2), items: lines.map((line) => ({ productName: line.productName, quantity: line.quantity, lineTotal: line.lineTotal.toFixed(2) })) } };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
-    return NextResponse.json(result, { status: 201 });
+    if (!await sendOrderConfirmationEmail(result.email)) console.warn("Order confirmation email was not delivered for order", result.confirmation.orderNumber);
+    return NextResponse.json(result.confirmation, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const expected = message === "A product in your cart is no longer available." || message.endsWith("does not have enough stock.");

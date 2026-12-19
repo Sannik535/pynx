@@ -1,0 +1,9 @@
+import PolicyPage from "@/components/policies/PolicyPage";
+export default function ReturnsPolicyPage() {
+  return <PolicyPage title="Returns and refunds" introduction="We want you to be confident about your PYNX purchase. Contact us to start a return request.">
+    <section><h2 className="text-lg font-semibold text-slate-900">7-day return window</h2><p className="mt-2">You may request a return within 7 calendar days after delivery. Returned items must be unused and in the condition they arrived, with the original packaging and included accessories where supplied.</p></section>
+    <section><h2 className="text-lg font-semibold text-slate-900">How to request a return</h2><p className="mt-2">Email <a className="font-medium text-blue-700 underline" href="mailto:sannikpyne@gmail.com">sannikpyne@gmail.com</a> with your order number and the reason for the request. Please wait for return instructions before sending an item back. We will review the request and confirm the next steps.</p></section>
+    <section><h2 className="text-lg font-semibold text-slate-900">Refunds</h2><p className="mt-2">Approved returns are reviewed after the item is received. We will contact you to arrange the refund and explain the expected timing. Since PYNX currently accepts cash on delivery only, the refund method will be confirmed with you directly.</p></section>
+    <section><h2 className="text-lg font-semibold text-slate-900">Damaged or incorrect orders</h2><p className="mt-2">Contact us as soon as possible with your order number and a description of the issue. The unused-item condition above does not limit remedies for goods that are defective, damaged, incorrect, or materially different from their description; we will review these cases under applicable consumer protections.</p></section>
+  </PolicyPage>;
+}

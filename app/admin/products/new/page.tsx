@@ -80,19 +80,30 @@ export default async function NewProductPage({
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Compare-at price (₹, optional)
-          </label>
-          <input
-            name="compareAtPrice"
-            type="number"
-            step="0.01"
-            min="0"
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
-            placeholder="Regular price before discount"
-          />
-          <p className="mt-1 text-xs text-gray-500">Set this higher than the selling price to feature the product in Deals.</p>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Deal price (₹, optional)</label>
+            <input name="dealPrice" type="number" step="0.01" min="0"  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black" placeholder="Discounted price" />
+            <p className="mt-1 text-xs text-gray-500">Must be below the regular price. Used during the deal dates.</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Compare-at price (₹, optional)</label>
+            <input name="compareAtPrice" type="number" step="0.01" min="0"  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black" placeholder="Reference price before discount" />
+            <p className="mt-1 text-xs text-gray-500">For always-on markdowns. Scheduled deals use the deal price.</p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 rounded-xl border border-blue-100 bg-blue-50/60 p-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Deal starts (India time)</label>
+            <input name="dealStartsOn" type="date"  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-black" />
+            <p className="mt-1 text-xs text-gray-500">Leave blank to start immediately.</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Deal ends (inclusive, India time)</label>
+            <input name="dealEndsOn" type="date"  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-black" />
+            <p className="mt-1 text-xs text-gray-500">Leave blank for no end date.</p>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">

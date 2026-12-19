@@ -26,6 +26,9 @@ model Product {
   description String?
   price       Float
   compareAtPrice Float?
+  dealPrice      Float?
+  dealStartsAt   DateTime?
+  dealEndsAt     DateTime?
   brand       String?
   color       String?
   sku         String   @unique
@@ -40,6 +43,8 @@ model Product {
   images      ProductImage[]
   variants    ProductVariant[]
   orderItems  OrderItem[]
+
+  @@index([dealStartsAt, dealEndsAt])
 }
 
 model ProductVariant {
@@ -173,4 +178,12 @@ model PasswordResetToken {
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@index([customerId, expiresAt])
+}
+model ApiRateLimit {
+  key              String   @id
+  windowStartedAt  DateTime
+  requestCount     Int      @default(0)
+  expiresAt        DateTime
+
+  @@index([expiresAt])
 }

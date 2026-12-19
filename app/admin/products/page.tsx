@@ -7,6 +7,7 @@ import { deleteProduct } from "@/lib/actions/delete-product";
 
 export default async function AdminProductsPage() {
   const products = await adminApi<ProductWithRelations[]>("/api/admin/products");
+  const incompleteProducts = products.filter((product) => !product.description?.trim() || !product.images[0]?.url);
 
   return (
     <main className="px-8 py-8">
@@ -25,7 +26,9 @@ export default async function AdminProductsPage() {
         </Link>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white">
+      {incompleteProducts.length > 0 && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><p className="font-semibold">{incompleteProducts.length} listing{incompleteProducts.length === 1 ? " needs" : "s need"} a quality check</p><p className="mt-1 text-amber-800">Add a product photo and a useful description so shoppers can make an informed choice.</p><ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{incompleteProducts.slice(0, 6).map((product) => <li key={product.id}><Link className="font-medium underline underline-offset-2" href={`/admin/products/${product.id}/edit`}>{product.name}</Link></li>)}</ul></div>}
+
+      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
         {products.length === 0 ? (
           <div className="p-10 text-center">
             <p className="text-sm text-gray-500">
@@ -33,7 +36,7 @@ export default async function AdminProductsPage() {
             </p>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="min-w-[760px] w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left text-xs font-medium tracking-wide text-gray-500">
                 <th className="px-5 py-3">Product</th>
