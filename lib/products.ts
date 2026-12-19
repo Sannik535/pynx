@@ -17,6 +17,66 @@ const inStockProductFilter = {
   OR: [{ stock: { gt: 0 } }, { variants: { some: { stock: { gt: 0 } } } }],
 };
 
+const CREATOR_GEAR_SIGNALS = [
+  /\bcameras?\b|\bdslr\b|\bmirrorless\b|\bcamcorders?\b|\bwebcams?\b|\blenses?\b|\bphotograph(?:y|ic)\b/,
+  /\btripods?\b|\bmonopods?\b|\bgimbals?\b|\bstabilizers?\b/,
+  /\bmicrophones?\b|\bmics?\b|\bpodcasts?\b|\baudio recorders?\b/,
+  /\blighting\b|\bring lights?\b|\bkey lights?\b|\bsoftboxes?\b/,
+  /\bcapture cards?\b|\bstream decks?\b|\bteleprompters?\b|\bstreaming\b|\bcontent creators?\b|\bcreator gear\b/,
+];
+
+function creatorGearScore(product: ProductWithRelations) {
+  const categoryText = `${product.category.name} ${product.category.slug}`.toLowerCase();
+  const productText = `${product.name} ${product.description ?? ""} ${product.brand ?? ""}`.toLowerCase();
+  return CREATOR_GEAR_SIGNALS.reduce((score, signal) =>
+    score + (signal.test(categoryText) ? 8 : 0) + (signal.test(productText) ? 4 : 0), 0);
+}
+
+/** Picks one in-stock creator product per week, rotating at Saturday 00:00 UTC. */
+export async function getWeeklyCreatorCollection() {
+  const products = await prisma.product.findMany({
+    where: inStockProductFilter,
+    include: productInclude,
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  }) as ProductWithRelations[];
+
+  const eligible = products
+    .map((product) => ({ product, score: creatorGearScore(product) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.product.createdAt.getTime() - b.product.createdAt.getTime() || a.product.id.localeCompare(b.product.id));
+
+  const now = new Date();
+  const utcDay = Math.floor(now.getTime() / 86_400_000);
+  const daysSinceSaturday = (now.getUTCDay() + 1) % 7;
+  const latestSaturday = utcDay - daysSinceSaturday;
+  const weekIndex = Math.floor(latestSaturday / 7);
+  if (!eligible.length) return { featured: null, categories: [], weekStartsAt: new Date(latestSaturday * 86_400_000).toISOString() };
+
+  const picked = eligible[((weekIndex % eligible.length) + eligible.length) % eligible.length].product;
+  const pickedImages = [...picked.images, ...picked.variants.flatMap((variant) => variant.images)];
+  const weeklyImage = pickedImages.length ? pickedImages[weekIndex % pickedImages.length] : null;
+  const categoryCounts = new Map<string, { id: string; name: string; slug: string; count: number }>();
+  for (const { product } of eligible) {
+    const current = categoryCounts.get(product.category.id);
+    if (current) current.count += 1;
+    else categoryCounts.set(product.category.id, { id: product.category.id, name: product.category.name, slug: product.category.slug, count: 1 });
+  }
+
+  return {
+    featured: {
+      id: picked.id,
+      slug: picked.slug,
+      name: picked.name,
+      description: picked.description,
+      price: picked.price,
+      category: picked.category,
+      image: weeklyImage,
+    },
+    categories: Array.from(categoryCounts.values()).sort((a, b) => a.name.localeCompare(b.name)),
+    weekStartsAt: new Date(latestSaturday * 86_400_000).toISOString(),
+  };
+}
+
 export type LatestProduct = ProductWithRelations & { isNewArrival: boolean };
 
 export async function getLatestProducts(limit = 12, skip = 0): Promise<LatestProduct[]> {

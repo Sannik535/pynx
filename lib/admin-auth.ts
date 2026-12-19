@@ -6,10 +6,12 @@ const COOKIE_NAME = "admin_session";
 function getSecret() {
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!secret) throw new Error("ADMIN_SESSION_SECRET is not configured.");
+  if (Buffer.byteLength(secret, "utf8") < 32) throw new Error("ADMIN_SESSION_SECRET must contain at least 32 characters.");
   return new TextEncoder().encode(secret);
 }
 
 export async function createAdminSession(adminId: string) {
+  if (!adminId) throw new Error("Cannot create an administrator session without an account ID.");
   return new SignJWT({
     adminId,
   })
@@ -36,8 +38,8 @@ export async function getAdminSessionToken() {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, getSecret());
-    return typeof payload.adminId === "string" ? token : null;
+    const { payload } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
+    return typeof payload.adminId === "string" && payload.adminId.length > 0 ? token : null;
   } catch {
     return null;
   }
@@ -47,8 +49,8 @@ export async function getAdminSession() {
   const token = await getAdminSessionToken();
   if (!token) return null;
 
-  const { payload } = await jwtVerify(token, getSecret());
-  return { adminId: payload.adminId as string };
+  const { payload } = await jwtVerify(token, getSecret(), { algorithms: ["HS256"] });
+  return typeof payload.adminId === "string" && payload.adminId ? { adminId: payload.adminId } : null;
 }
 
 export async function clearAdminSession() {

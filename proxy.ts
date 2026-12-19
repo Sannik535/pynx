@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 
 function adminSecret() {
   const secret = process.env.ADMIN_SESSION_SECRET;
-  return secret ? new TextEncoder().encode(secret) : null;
+  return secret && Buffer.byteLength(secret, "utf8") >= 32 ? new TextEncoder().encode(secret) : null;
 }
 
 export async function proxy(request: NextRequest) {
@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get("admin_session")?.value;
   const secret = adminSecret();
   if (token && secret) {
-    try { await jwtVerify(token, secret); return response; }
+    try { await jwtVerify(token, secret, { algorithms: ["HS256"] }); return response; }
     catch { /* Expired or invalid admin token; redirect below. */ }
   }
   const redirectResponse = NextResponse.redirect(new URL("/admin/login", request.url));

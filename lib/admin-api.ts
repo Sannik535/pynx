@@ -17,6 +17,11 @@ async function uniqueProductSlug(name: string, currentId?: string) {
 }
 const plain = (value: unknown): unknown => value instanceof Prisma.Decimal ? value.toString() : Array.isArray(value) ? value.map(plain) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, plain(item)])) : value;
 const stringValue = (value: unknown) => typeof value === "string" ? value : "";
+const isSafeImageUrl = (value: unknown): value is string => {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password; }
+  catch { return false; }
+};
 
 export async function adminApi<T>(path: string, init: RequestInit = {}): Promise<T> {
   const session = await getAdminSession();
@@ -43,7 +48,7 @@ export async function adminApi<T>(path: string, init: RequestInit = {}): Promise
   }
   if (resource === "categories") {
     if (method === "GET") { const rows = await prisma.category.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { products: true } } } }); return rows.map(({ _count, ...c }) => ({ ...c, productCount: _count.products })) as T; }
-    if (method === "POST") { const name = stringValue(body.name).trim(); if (!name) throw new Error("Category name is required"); const slug = slugify(name); return await prisma.category.create({ data: { name, slug, description: stringValue(body.description).trim() || null } }) as T; }
+    if (method === "POST") { const name = stringValue(body.name).trim(), description = stringValue(body.description).trim(); if (!name || name.length > 100 || description.length > 1000) throw new Error("Enter a category name up to 100 characters and description up to 1,000 characters."); const slug = slugify(name); return await prisma.category.create({ data: { name, slug, description: description || null } }) as T; }
     if (method === "DELETE" && id) { await prisma.category.delete({ where: { id } }); return undefined as T; }
   }
   if (resource === "products") {
@@ -54,6 +59,9 @@ export async function adminApi<T>(path: string, init: RequestInit = {}): Promise
       if (!category) throw new Error("Select a valid category");
       const name = stringValue(body.name).trim();
       const sku = stringValue(body.sku).trim();
+      const description = stringValue(body.description).trim();
+      const brand = stringValue(body.brand).trim();
+      const color = stringValue(body.color).trim();
       const price = Number(String(body.price ?? ""));
       const compareAtPrice = body.compareAtPrice === null || body.compareAtPrice === undefined || body.compareAtPrice === "" ? null : Number(String(body.compareAtPrice));
       const stock = Number(String(body.stock ?? 0));
@@ -62,8 +70,8 @@ export async function adminApi<T>(path: string, init: RequestInit = {}): Promise
       if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice <= price)) throw new Error("Compare-at price must be greater than the selling price.");
       if (!Number.isSafeInteger(stock) || stock < 0) throw new Error("Stock must be a whole number greater than or equal to zero.");
       if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) throw new Error("Rating must be between zero and five.");
-      if (!name || !sku) throw new Error("Product name and SKU are required.");
-      const data = { name, slug: slugify(name), description: stringValue(body.description).trim() || null, price, compareAtPrice, brand: stringValue(body.brand).trim() || null, color: stringValue(body.color).trim() || null, sku, stock, rating, categoryId: category.id };
+      if (!name || name.length > 200 || !sku || sku.length > 100 || description.length > 10000 || brand.length > 100 || color.length > 100) throw new Error("Check the product name, SKU, description, brand, and colour lengths.");
+      const data = { name, slug: slugify(name), description: description || null, price, compareAtPrice, brand: brand || null, color: color || null, sku, stock, rating, categoryId: category.id };
       let slug: string;
       if (method === "PUT" && id) {
         const current = await prisma.product.findUniqueOrThrow({ where: { id }, select: { name: true, slug: true } });
@@ -72,8 +80,9 @@ export async function adminApi<T>(path: string, init: RequestInit = {}): Promise
         slug = await uniqueProductSlug(name);
       }
       const saved = method === "POST" ? await prisma.product.create({ data: { ...data, slug }, include: includeProduct }) : await prisma.product.update({ where: { id }, data: { ...data, slug }, include: includeProduct });
-      const images = Array.isArray(body.images) ? body.images.slice(0, 8) : [];
-      const validImages = images.filter((image): image is Record<string, unknown> => Boolean(image) && typeof image === "object" && !Array.isArray(image) && typeof image.url === "string" && Boolean(image.url));
+      const images = Array.isArray(body.images) ? body.images : [];
+      if (images.length > 8 || images.some(image => !image || typeof image !== "object" || Array.isArray(image) || !isSafeImageUrl((image as Record<string, unknown>).url) || stringValue((image as Record<string, unknown>).alt).length > 300)) throw new Error("Product images must be valid HTTPS URLs, with no more than eight images.");
+      const validImages = images as Array<Record<string, unknown>>;
       await prisma.$transaction([prisma.productImage.deleteMany({ where: { productId: saved.id, variantId: null } }), ...validImages.map((image, position) => prisma.productImage.create({ data: { productId: saved.id, url: String(image.url), alt: stringValue(image.alt) || saved.name, publicId: stringValue(image.publicId) || null, position } }))]);
       return await prisma.product.findUniqueOrThrow({ where: { id: saved.id }, include: includeProduct }) as T;
     }

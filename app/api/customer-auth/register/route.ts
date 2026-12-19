@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSameOriginRequest } from "@/lib/request-security";
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Enter your name, email, and password." }, { status: 400 });
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -10,10 +12,17 @@ export async function POST(request: Request) {
   const password = typeof body.password === "string" ? body.password : "";
   if (name.length < 2 || name.length > 100 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "Enter a valid name and email address." }, { status: 400 });
   if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) return NextResponse.json({ error: "Password must be between 8 and 72 characters." }, { status: 400 });
-  if (await prisma.customer.findUnique({ where: { email } })) return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+  try {
+    if (await prisma.customer.findUnique({ where: { email } })) return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+  } catch {
+    return NextResponse.json({ error: "Unable to create your account right now. Please try again." }, { status: 503 });
+  }
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
-  if (error || !data.user) return NextResponse.json({ error: error?.message ?? "Unable to create your account." }, { status: 400 });
+  if (error || !data.user) {
+    const alreadyExists = error?.code === "user_already_exists";
+    return NextResponse.json({ error: alreadyExists ? "An account with this email already exists." : "Unable to create your account right now. Please try again." }, { status: alreadyExists ? 409 : 503 });
+  }
   let createdCustomerId: string | null = null;
   try {
     const customer = await prisma.customer.create({ data: { authUserId: data.user.id, email, fullName: name } });

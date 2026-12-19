@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { currentCustomer } from "@/lib/customer-session";
+import { isSameOriginRequest } from "@/lib/request-security";
 export async function PUT(request: Request) {
+  if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Request origin is not allowed." }, { status: 403 });
   const customer = await currentCustomer();
   if (!customer) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
   const body = await request.json().catch(() => null);
